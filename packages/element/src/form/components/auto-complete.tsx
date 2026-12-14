@@ -1,6 +1,7 @@
 import { Refs, useFormItem, useLocale } from "@ftjs/core";
-import { ElFormItem, ElAutocomplete } from "element-plus";
-import { EleColumnBase, defineFormItem } from "../register";
+import { ElAutocomplete } from "element-plus";
+import FtEleFormItem from "../form-item";
+import { EleColumnBase, defineFormItem } from "../define";
 import { useFormItemProps } from "../composables";
 import { ExtractEventsFromProps } from "../../type";
 import { ComponentProps } from "vue-component-type-helpers";
@@ -23,7 +24,7 @@ export default defineFormItem<FtFormColumnAutoComplete<any>>(props => {
 
   return () => {
     return (
-      <ElFormItem {...formItemProps.value}>
+      <FtEleFormItem {...formItemProps.value}>
         {props.isView ? (
           <div>{valueComputed.value || "-"}</div>
         ) : (
@@ -36,7 +37,7 @@ export default defineFormItem<FtFormColumnAutoComplete<any>>(props => {
             onInput={() => {}}
           />
         )}
-      </ElFormItem>
+      </FtEleFormItem>
     );
   };
 });

@@ -1,16 +1,9 @@
 <script setup lang="ts" generic="F extends Record<string, any>">
 import { useForm, useLocale } from "@ftjs/core";
 import { FtEleFormProps } from "./index";
-import {
-  FormPropsPublic,
-  ElForm,
-  ElFormItem,
-  ElButton,
-  FormInstance,
-} from "element-plus";
-import { computed, ref } from "vue";
+import { ElForm, ElFormItem, ElButton } from "element-plus";
 import FormContent from "./form-content.vue";
-import { useRules } from "./composables";
+import { useEleForm } from "./composables";
 
 defineOptions({
   name: "FtEleForm",
@@ -30,17 +23,10 @@ const {
   setFormData,
 } = useForm<FtEleFormProps<F>>(props);
 
-const formRef = ref<FormInstance>();
-
-const formProps = computed<FormPropsPublic>(() => {
-  return {
-    model: form.value,
-    labelWidth: 100,
-    ...props.internalFormProps,
-  };
+const { formRef, formProps, handleSubmit, handleReset } = useEleForm(props, {
+  getFormData,
+  resetToDefault,
 });
-
-const { rules } = useRules(props);
 
 defineExpose({
   formInstance: formRef,
@@ -52,7 +38,13 @@ defineExpose({
 </script>
 
 <template>
-  <ElForm ref="formRef" v-bind="{ ...$attrs, ...formProps }" :rules="rules">
+  <ElForm
+    ref="formRef"
+    :style="{ width }"
+    v-bind="{ ...$attrs, ...formProps }"
+    :model="form"
+    @submit.prevent="handleSubmit"
+  >
     <FormContent :columns="visibleColumns" :is-view="isView" />
 
     <slot name="footer"></slot>
@@ -62,15 +54,11 @@ defineExpose({
       label=" "
       :colon="false"
     >
-      <ElButton
-        v-if="!hideConfirm"
-        type="primary"
-        @click="() => formRef?.validate()"
-      >
-        {{ locale.form.submit }}
+      <ElButton v-if="!hideConfirm" type="primary" @click="handleSubmit">
+        {{ confirmText ?? locale.form.submit }}
       </ElButton>
-      <ElButton v-if="!hideReset" type="danger" @click="() => resetToDefault()">
-        {{ locale.form.reset }}
+      <ElButton v-if="!hideReset" type="danger" @click="handleReset">
+        {{ resetText ?? locale.form.reset }}
       </ElButton>
     </ElFormItem>
   </ElForm>

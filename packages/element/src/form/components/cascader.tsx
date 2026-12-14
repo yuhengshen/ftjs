@@ -1,6 +1,7 @@
 import { Refs, useFormItem } from "@ftjs/core";
-import { ElFormItem, ElCascader } from "element-plus";
-import { EleColumnBase, defineFormItem } from "../register";
+import { ElCascader } from "element-plus";
+import FtEleFormItem from "../form-item";
+import { EleColumnBase, defineFormItem } from "../define";
 import { useFormItemProps } from "../composables";
 import { renderCascaderText } from "../utils/cascader";
 import { ExtractEventsFromProps } from "../../type";
@@ -24,7 +25,7 @@ export default defineFormItem<FtFormColumnCascader<any>>(props => {
 
   return () => {
     return (
-      <ElFormItem {...formItemProps.value}>
+      <FtEleFormItem {...formItemProps.value}>
         {props.isView ? (
           renderCascaderText({
             ...props.unrefsProps,
@@ -33,7 +34,7 @@ export default defineFormItem<FtFormColumnCascader<any>>(props => {
         ) : (
           <ElCascader v-model={valueComputed.value} {...props.unrefsProps} />
         )}
-      </ElFormItem>
+      </FtEleFormItem>
     );
   };
 });

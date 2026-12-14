@@ -1,6 +1,7 @@
 import { Refs, useFormItem, useLocale } from "@ftjs/core";
-import { ElFormItem, ElTree, ElSelect, ElTreeSelect } from "element-plus";
-import { EleColumnBase, defineFormItem } from "../register";
+import { ElTree, ElSelect, ElTreeSelect } from "element-plus";
+import FtEleFormItem from "../form-item";
+import { EleColumnBase, defineFormItem } from "../define";
 import { useFormItemProps } from "../composables";
 import { ComponentProps } from "vue-component-type-helpers";
 import { ExtractEventsFromProps } from "../../type";
@@ -37,7 +38,7 @@ export default defineFormItem<FtFormColumnTreeSelect<any>>(props => {
 
   return () => {
     return (
-      <ElFormItem {...formItemProps.value}>
+      <FtEleFormItem {...formItemProps.value}>
         {props.isView ? (
           renderText()
         ) : (
@@ -47,7 +48,7 @@ export default defineFormItem<FtFormColumnTreeSelect<any>>(props => {
             {...props.unrefsProps}
           />
         )}
-      </ElFormItem>
+      </FtEleFormItem>
     );
   };
 });

@@ -1,6 +1,7 @@
 import { Refs, useFormItem, useLocale } from "@ftjs/core";
-import { ElFormItem, ElDatePicker, CommonPicker } from "element-plus";
-import { EleColumnBase, defineFormItem } from "../register";
+import { ElDatePicker, CommonPicker } from "element-plus";
+import FtEleFormItem from "../form-item";
+import { EleColumnBase, defineFormItem } from "../define";
 import { useFormItemProps } from "../composables";
 import { ComponentProps } from "vue-component-type-helpers";
 import { ExtractEventsFromProps } from "../../type";
@@ -32,7 +33,7 @@ export default defineFormItem<FtFormColumnDatePicker<any>>(props => {
 
   return () => {
     return (
-      <ElFormItem {...formItemProps.value}>
+      <FtEleFormItem {...formItemProps.value}>
         {props.isView ? (
           renderText()
         ) : (
@@ -44,7 +45,7 @@ export default defineFormItem<FtFormColumnDatePicker<any>>(props => {
             {...props.unrefsProps}
           />
         )}
-      </ElFormItem>
+      </FtEleFormItem>
     );
   };
 });

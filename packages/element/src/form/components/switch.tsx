@@ -1,6 +1,7 @@
 import { Refs, useFormItem } from "@ftjs/core";
-import { ElFormItem, ElSwitch } from "element-plus";
-import { EleColumnBase, defineFormItem } from "../register";
+import { ElSwitch } from "element-plus";
+import FtEleFormItem from "../form-item";
+import { EleColumnBase, defineFormItem } from "../define";
 import { useFormItemProps } from "../composables";
 import { ComponentProps } from "vue-component-type-helpers";
 import { ExtractEventsFromProps } from "../../type";
@@ -29,13 +30,13 @@ export default defineFormItem<FtFormColumnSwitch<any>>(props => {
 
   return () => {
     return (
-      <ElFormItem {...formItemProps.value}>
+      <FtEleFormItem {...formItemProps.value}>
         {props.isView ? (
           renderText()
         ) : (
           <ElSwitch v-model={valueComputed.value} {...props.unrefsProps} />
         )}
-      </ElFormItem>
+      </FtEleFormItem>
     );
   };
 });

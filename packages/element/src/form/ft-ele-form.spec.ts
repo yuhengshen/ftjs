@@ -1,0 +1,298 @@
+import { describe, expect, it, vi } from "vitest";
+import { mount } from "@vue/test-utils";
+import { nextTick } from "vue";
+import FtEleForm from "./ft-ele-form.vue";
+import type { FtEleFormProps } from "./index";
+
+interface FormData {
+  name?: string;
+  age?: number;
+}
+
+const flush = async () => {
+  await nextTick();
+  await nextTick();
+  await new Promise(resolve => setTimeout(resolve, 0));
+};
+
+/**
+ * Element Plus 的校验文案展示使用了 100ms 的防抖，需要额外等待
+ */
+const flushValidate = async () => {
+  await flush();
+  await new Promise(resolve => setTimeout(resolve, 150));
+  await flush();
+};
+
+const findButton = (wrapper: ReturnType<typeof mount>, text: string) => {
+  return wrapper.findAll("button").find(button => button.text() === text);
+};
+
+describe("FtEleForm", () => {
+  it("必填字段为空时阻止提交", async () => {
+    const onSubmit = vi.fn();
+    const columns: FtEleFormProps<FormData>["columns"] = [
+      {
+        field: "name",
+        title: "姓名",
+        type: "input",
+        rules: [{ required: true, message: "请输入姓名" }],
+      },
+    ];
+
+    const wrapper = mount(FtEleForm, {
+      props: { columns, formData: {}, onSubmit },
+    });
+
+    await flush();
+    await findButton(wrapper, "确认")!.trigger("click");
+    await flushValidate();
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(wrapper.find(".el-form-item.is-error").exists()).toBe(true);
+    expect(wrapper.text()).toContain("请输入姓名");
+  });
+
+  it("校验通过后提交格式化后的表单数据", async () => {
+    const onSubmit = vi.fn();
+    const columns: FtEleFormProps<FormData>["columns"] = [
+      {
+        field: "name",
+        title: "姓名",
+        type: "input",
+        rules: [{ required: true, message: "请输入姓名" }],
+        formatGetFormData: val => `formatted-${val}`,
+      },
+    ];
+
+    const wrapper = mount(FtEleForm, {
+      props: { columns, formData: {}, onSubmit },
+    });
+
+    await flush();
+    await wrapper.find("input").setValue("张三");
+    await findButton(wrapper, "确认")!.trigger("click");
+    await flush();
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit.mock.calls[0][0]).toEqual({ name: "formatted-张三" });
+  });
+
+  it("点击重置恢复默认值并清除校验状态", async () => {
+    const columns: FtEleFormProps<FormData>["columns"] = [
+      {
+        field: "name",
+        title: "姓名",
+        type: "input",
+        defaultValue: "默认值",
+        rules: [{ required: true, message: "请输入姓名" }],
+      },
+    ];
+
+    const wrapper = mount(FtEleForm, {
+      props: { columns, formData: {} },
+    });
+
+    await flush();
+    expect((wrapper.find("input").element as HTMLInputElement).value).toBe(
+      "默认值",
+    );
+
+    await wrapper.find("input").setValue("");
+    await flush();
+    expect(wrapper.text()).not.toContain("请输入姓名");
+
+    await findButton(wrapper, "重置")!.trigger("click");
+    await flush();
+
+    expect((wrapper.find("input").element as HTMLInputElement).value).toBe(
+      "默认值",
+    );
+  });
+
+  it("支持 width、按钮文案与 extra", async () => {
+    const columns: FtEleFormProps<FormData>["columns"] = [
+      {
+        field: "name",
+        title: "姓名",
+        type: "input",
+        extra: "这里是一段说明文字",
+      },
+    ];
+
+    const wrapper = mount(FtEleForm, {
+      props: {
+        columns,
+        formData: {},
+        width: "600px",
+        confirmText: "保存",
+        resetText: "清空",
+      },
+    });
+
+    await flush();
+
+    expect(wrapper.find("form").attributes("style")).toContain("width: 600px");
+    expect(findButton(wrapper, "保存")).toBeTruthy();
+    expect(findButton(wrapper, "清空")).toBeTruthy();
+    expect(wrapper.text()).toContain("这里是一段说明文字");
+  });
+
+  it("isView 时不渲染底部按钮", async () => {
+    const columns: FtEleFormProps<FormData>["columns"] = [
+      {
+        field: "name",
+        title: "姓名",
+        type: "input",
+        defaultValue: "只读内容",
+      },
+    ];
+
+    const wrapper = mount(FtEleForm, {
+      props: { columns, formData: {}, isView: true },
+    });
+
+    await flush();
+
+    expect(wrapper.text()).toContain("只读内容");
+    expect(findButton(wrapper, "确认")).toBeUndefined();
+  });
+
+  it("暴露 getFormData、setFormData、resetToDefault", async () => {
+    const columns: FtEleFormProps<FormData>["columns"] = [
+      {
+        field: "name",
+        title: "姓名",
+        type: "input",
+        defaultValue: "默认值",
+      },
+    ];
+
+    const wrapper = mount(FtEleForm, {
+      props: { columns, formData: {}, hideFooter: true },
+    });
+
+    await flush();
+
+    const vm = wrapper.vm as any;
+    expect(vm.getFormData()).toEqual({ name: "默认值" });
+
+    await vm.setFormData({ name: "新值" });
+    await flush();
+    expect(vm.getFormData()).toEqual({ name: "新值" });
+
+    await vm.resetToDefault();
+    await flush();
+    expect(vm.getFormData()).toEqual({ name: "默认值" });
+  });
+
+  it("回车提交走组件提交逻辑，且不刷新页面", async () => {
+    const onSubmit = vi.fn();
+    const columns: FtEleFormProps<FormData>["columns"] = [
+      {
+        field: "name",
+        title: "姓名",
+        type: "input",
+        defaultValue: "张三",
+      },
+    ];
+
+    const wrapper = mount(FtEleForm, {
+      props: { columns, formData: {}, onSubmit },
+    });
+
+    await flush();
+
+    // 原生 submit 事件应被阻止
+    const form = wrapper.find("form");
+    const submitEvent = new Event("submit", {
+      bubbles: true,
+      cancelable: true,
+    });
+    form.element.dispatchEvent(submitEvent);
+    await flush();
+
+    expect(submitEvent.defaultPrevented).toBe(true);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit.mock.calls[0][0]).toEqual({ name: "张三" });
+  });
+
+  it("_ 开头字段同样参与校验", async () => {
+    const onSubmit = vi.fn();
+    const columns: FtEleFormProps<Record<string, any>>["columns"] = [
+      {
+        field: "_name",
+        title: "内部字段",
+        type: "input",
+        rules: [{ required: true, message: "请输入内部字段" }],
+      },
+    ];
+
+    const wrapper = mount(FtEleForm, {
+      props: { columns, formData: {}, onSubmit },
+    });
+
+    await flushValidate();
+    await findButton(wrapper, "确认")!.trigger("click");
+    await flushValidate();
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(wrapper.find(".el-form-item.is-error").exists()).toBe(true);
+  });
+
+  it("动态替换 columns / onSubmit / internalFormProps 均生效", async () => {
+    const firstSubmit = vi.fn();
+    const secondSubmit = vi.fn();
+
+    const wrapper = mount(FtEleForm, {
+      props: {
+        columns: [{ field: "name", title: "姓名", type: "input" }],
+        formData: {},
+        onSubmit: firstSubmit,
+        internalFormProps: { labelWidth: 100 },
+      },
+    });
+
+    await flush();
+    expect(wrapper.find(".el-form-item__label").attributes("style")).toContain(
+      "width: 100px",
+    );
+
+    // 新增一个必填字段 + 换掉提交回调 + 改 labelWidth
+    await wrapper.setProps({
+      columns: [
+        { field: "name", title: "姓名", type: "input" },
+        {
+          field: "email",
+          title: "邮箱",
+          type: "input",
+          rules: [{ required: true, message: "请输入邮箱" }],
+        },
+      ],
+      onSubmit: secondSubmit,
+      internalFormProps: { labelWidth: 160 },
+    });
+    await flushValidate();
+
+    expect(wrapper.find(".el-form-item__label").attributes("style")).toContain(
+      "width: 160px",
+    );
+
+    // 新字段为空，应被校验拦截
+    await findButton(wrapper, "确认")!.trigger("click");
+    await flushValidate();
+
+    expect(firstSubmit).not.toHaveBeenCalled();
+    expect(secondSubmit).not.toHaveBeenCalled();
+    expect(wrapper.text()).toContain("请输入邮箱");
+
+    // 填上后应调用新的回调
+    const inputs = wrapper.findAll("input");
+    await inputs[1].setValue("a@b.com");
+    await findButton(wrapper, "确认")!.trigger("click");
+    await flushValidate();
+
+    expect(firstSubmit).not.toHaveBeenCalled();
+    expect(secondSubmit).toHaveBeenCalledTimes(1);
+  });
+});

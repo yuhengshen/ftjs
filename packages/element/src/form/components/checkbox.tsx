@@ -1,12 +1,12 @@
 import { Refs, useFormItem } from "@ftjs/core";
 import {
-  ElFormItem,
   ElCheckboxGroup,
   ElCheckbox,
   ElCheckboxButton,
   CheckboxPropsPublic,
 } from "element-plus";
-import { EleColumnBase, defineFormItem } from "../register";
+import FtEleFormItem from "../form-item";
+import { EleColumnBase, defineFormItem } from "../define";
 import { useFormItemProps } from "../composables";
 import { ExtractEventsFromProps } from "../../type";
 import { computed } from "vue";
@@ -75,7 +75,7 @@ export default defineFormItem<FtFormColumnCheckbox<any>>(props => {
 
   return () => {
     return (
-      <ElFormItem {...formItemProps.value}>
+      <FtEleFormItem {...formItemProps.value}>
         {props.isView ? (
           renderText()
         ) : (
@@ -89,7 +89,7 @@ export default defineFormItem<FtFormColumnCheckbox<any>>(props => {
             })}
           </ElCheckboxGroup>
         )}
-      </ElFormItem>
+      </FtEleFormItem>
     );
   };
 });

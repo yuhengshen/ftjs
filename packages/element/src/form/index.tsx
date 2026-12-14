@@ -1,6 +1,6 @@
-import { FtBaseFormProps } from "@ftjs/core";
-import { FormProps } from "element-plus";
-import { FtEleFormColumn } from "./register";
+import type { FtBaseFormProps } from "@ftjs/core";
+import type { FormProps } from "element-plus";
+import type { FtEleFormColumn } from "./register";
 
 interface FtFormProps<F extends Record<string, any>>
   extends FtBaseFormProps<F> {
@@ -14,13 +14,13 @@ interface FtFormProps<F extends Record<string, any>>
    * | --- | --- | --- |
    * | labelWidth | 100 | 表单项标签宽度 |
    */
-  internalFormProps?: FormProps;
+  internalFormProps?: Partial<FormProps>;
 }
 
 export interface FtEleFormProps<F extends Record<string, any>>
   extends FtFormProps<F> {
   /**
-   * 表格宽度
+   * 表单宽度
    */
   width?: string;
   /**
@@ -38,9 +38,47 @@ export interface FtEleFormProps<F extends Record<string, any>>
    * @default false
    */
   hideReset?: boolean;
+  /**
+   * 提交按钮文本
+   * @default '确认'
+   */
+  confirmText?: string;
+  /**
+   * 重置按钮文本
+   * @default '重置'
+   */
+  resetText?: string;
 }
 
 export interface FtEleFormSearchProps<F extends Record<string, any>>
-  extends FtFormProps<F> {}
+  extends FtFormProps<F> {
+  /**
+   * 每一项的宽度，用于对齐搜索框，日期范围输入框宽度为2倍
+   *
+   * @default '280px'
+   */
+  width?: string;
+  /**
+   * 每一项的间距
+   *
+   * @default '15px 20px'
+   */
+  gap?: string;
+  /**
+   * 查询按钮 loading 状态
+   */
+  loading?: boolean;
+  /**
+   * 配置弹窗的 z-index
+   */
+  modalZIndex?: number;
+}
 
 export { default as FtEleForm } from "./ft-ele-form.vue";
+export { default as FtEleFormSearch } from "./ft-ele-form-search.vue";
+export { default as FtEleFormItem } from "./form-item";
+export { defineFormItem } from "./define";
+export type { EleColumnBase, FormItemProps } from "./define";
+export { registerForm } from "./register";
+export type { FtEleFormColumn, RegisterColumnMap } from "./register";
+export { useFormItemProps, useRules } from "./composables";

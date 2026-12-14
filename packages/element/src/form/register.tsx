@@ -1,5 +1,5 @@
-import { FtFormColumnBase, Unrefs, ValueOf } from "@ftjs/core";
-import { defineComponent, SetupContext, type Component } from "vue";
+import { ValueOf } from "@ftjs/core";
+import { type Component } from "vue";
 import AutoComplete, {
   FtFormColumnAutoComplete,
 } from "./components/auto-complete";
@@ -23,12 +23,10 @@ import Switch, { FtFormColumnSwitch } from "./components/switch";
 import TimePicker, { FtFormColumnTimePicker } from "./components/time-picker";
 import TimeSelect, { FtFormColumnTimeSelect } from "./components/time-select";
 import TreeSelect, { FtFormColumnTreeSelect } from "./components/tree-select";
-import { FormItemRule } from "element-plus";
+import type { EleColumnBase } from "./define";
 
-export interface EleColumnBase<FormData extends Record<string, any>>
-  extends FtFormColumnBase<FormData> {
-  rules?: FormItemRule[];
-}
+export type { EleColumnBase, FormItemProps } from "./define";
+export { defineFormItem } from "./define";
 
 /**
  * 允许外部注册类型
@@ -51,24 +49,6 @@ export interface RegisterColumnMap<FormData extends Record<string, any>> {
   "time-picker": FtFormColumnTimePicker<FormData>;
   "time-select": FtFormColumnTimeSelect<FormData>;
   "tree-select": FtFormColumnTreeSelect<FormData>;
-}
-
-export interface FormItemProps<Column extends EleColumnBase<any>> {
-  column: Column;
-  isView: boolean;
-  unrefsProps: Unrefs<Column["props"]>;
-}
-
-export function defineFormItem<Column extends EleColumnBase<any>>(
-  setup: (props: FormItemProps<Column>, ctx: SetupContext) => any,
-) {
-  return defineComponent(setup, {
-    props: {
-      column: Object,
-      isView: Boolean,
-      unrefsProps: Object,
-    } as any,
-  });
 }
 
 /**
@@ -104,3 +84,5 @@ export function registerForm<T extends keyof RegisterColumnMap<any>>(
 ) {
   formRenderMap.set(type, Component);
 }
+
+export type { EleColumnBase as EleColumnBaseType };

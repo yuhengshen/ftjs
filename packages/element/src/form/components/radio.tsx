@@ -1,12 +1,12 @@
 import { Refs, useFormItem } from "@ftjs/core";
 import {
-  ElFormItem,
   ElRadioGroup,
   RadioPropsPublic,
   ElRadio,
   ElRadioButton,
 } from "element-plus";
-import { EleColumnBase, defineFormItem } from "../register";
+import FtEleFormItem from "../form-item";
+import { EleColumnBase, defineFormItem } from "../define";
 import { useFormItemProps } from "../composables";
 import { ComponentProps } from "vue-component-type-helpers";
 import { ExtractEventsFromProps } from "../../type";
@@ -59,7 +59,7 @@ export default defineFormItem<FtFormColumnRadio<any>>(props => {
     const C = props.unrefsProps.type === "button" ? ElRadioButton : ElRadio;
 
     return (
-      <ElFormItem {...formItemProps.value}>
+      <FtEleFormItem {...formItemProps.value}>
         {props.isView ? (
           renderText()
         ) : (
@@ -71,7 +71,7 @@ export default defineFormItem<FtFormColumnRadio<any>>(props => {
             ))}
           </ElRadioGroup>
         )}
-      </ElFormItem>
+      </FtEleFormItem>
     );
   };
 });

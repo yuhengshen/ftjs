@@ -1,6 +1,7 @@
 import { Refs, useFormItem } from "@ftjs/core";
-import { ElFormItem, ElRate } from "element-plus";
-import { EleColumnBase, defineFormItem } from "../register";
+import { ElRate } from "element-plus";
+import FtEleFormItem from "../form-item";
+import { EleColumnBase, defineFormItem } from "../define";
 import { useFormItemProps } from "../composables";
 import { ComponentProps } from "vue-component-type-helpers";
 import { ExtractEventsFromProps } from "../../type";
@@ -25,13 +26,13 @@ export default defineFormItem<FtFormColumnRate<any>>(props => {
 
   return () => {
     return (
-      <ElFormItem {...formItemProps.value}>
+      <FtEleFormItem {...formItemProps.value}>
         <ElRate
           v-model={valueComputed.value}
           {...props.unrefsProps}
           disabled={disabled.value}
         />
-      </ElFormItem>
+      </FtEleFormItem>
     );
   };
 });

@@ -120,10 +120,6 @@ export const cascaderOptions = [
             label: "DateTimePicker",
           },
           {
-            value: "upload",
-            label: "Upload",
-          },
-          {
             value: "rate",
             label: "Rate",
           },

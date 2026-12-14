@@ -1,9 +1,5 @@
 import { FtEleFormProps } from "@ftjs/element";
 import { cascaderOptions } from "./options";
-// 注册 upload 组件
-// import register from "../../register-upload";
-
-// register();
 
 export interface Data {
   autoComplete: string;
@@ -26,10 +22,7 @@ export interface Data {
   timePicker: string;
   timeSelect: string;
   treeSelect: string;
-  upload: string;
 }
-
-// register();
 
 export const columns: FtEleFormProps<Data>["columns"] = [
   {

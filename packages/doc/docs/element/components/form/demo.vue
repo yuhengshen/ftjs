@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { FtEleForm } from "@ftjs/element";
+import { FtEleForm, FtEleFormProps } from "@ftjs/element";
 import { ref } from "vue";
-import { columns, Data } from "./config";
-import { ElSwitch } from "element-plus";
+import { columns, type Data } from "./config";
+import { ElMessage, ElSwitch } from "element-plus";
 
 const formData = ref<Data>();
 const isView = ref(false);
 
 const handleSubmit = (data: Data) => {
   console.log(data);
+  ElMessage.success("提交成功，请查看控制台");
 };
 </script>
 
@@ -20,7 +21,7 @@ const handleSubmit = (data: Data) => {
       inactive-text="编辑"
       style="margin-bottom: 10px"
     />
-    <ft-ele-form
+    <FtEleForm
       v-model:formData="formData"
       :is-view
       :columns

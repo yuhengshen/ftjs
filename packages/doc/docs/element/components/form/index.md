@@ -24,12 +24,116 @@ import Form from "./demo.vue";
 
 <<< ./config.tsx
 
-== register-upload.tsx
-
-<<< ../../register-upload.tsx
-
 :::
 
 ## 组件属性
 
-<!--@include: ../shared/form-types.md-->
+FtEleForm 组件继承了 @ftjs/core 的表单属性，并扩展了 Element Plus 特有的属性：
+
+| 属性名            | 说明                             | 类型                   | 默认值            |
+| ----------------- | -------------------------------- | ---------------------- | ----------------- |
+| formData          | 表单数据（v-model:formData）     | `T`                    | 根据`columns`生成 |
+| columns           | 表单列定义                       | `FtEleFormColumn<T>[]` | -                 |
+| internalFormProps | Element Plus Form 组件的原生属性 | `FormProps`            | -                 |
+| width             | 表单宽度                         | `string`               | -                 |
+| hideFooter        | 隐藏底部按钮                     | `boolean`              | `false`           |
+| hideConfirm       | 隐藏提交按钮                     | `boolean`              | `false`           |
+| hideReset         | 隐藏重置按钮                     | `boolean`              | `false`           |
+| confirmText       | 提交按钮文本                     | `string`               | `'确认'`          |
+| resetText         | 重置按钮文本                     | `string`               | `'重置'`          |
+
+## 表单列扩展属性
+
+Element 的列定义（`EleColumnBase`）在 [通用列属性](/guide/core/form/column) 基础上，额外支持以下属性：
+
+| 属性名 | 说明                              | 类型                                               | 默认值 |
+| ------ | --------------------------------- | -------------------------------------------------- | ------ |
+| rules  | 校验规则，透传 Form.Item 的 rules | `MaybeRefOrGetter<FormItemRule \| FormItemRule[]>` | -      |
+| extra  | 表单项下方的说明文字              | `MaybeRefOrGetter<VNodeChild>`                     | -      |
+
+```typescript
+const columns = [
+  {
+    field: "name",
+    title: "姓名",
+    type: "input",
+    // 表单项下方渲染灰色说明文字
+    extra: "姓名将用于合同签署，请填写真实姓名",
+    rules: [{ required: true, message: "请输入姓名" }],
+  },
+];
+```
+
+::: tip 校验
+表单校验基于 Element Plus 的 `ElForm.validate()` 实现，点击提交按钮时会先校验，校验通过后才触发 `submit` 事件并返回 `getFormData()` 的结果。
+:::
+
+## 自定义组件
+
+与 @ftjs/antd、@ftjs/tdesign 一致，可以通过 `defineFormItem` + `registerForm` 注册自定义表单组件：
+
+```tsx
+import {
+  defineFormItem,
+  registerForm,
+  type EleColumnBase,
+} from "@ftjs/element";
+import { ElFormItem, ElInput } from "element-plus";
+import { useFormItem, getField } from "@ftjs/core";
+
+interface FtFormColumnCustom<T extends Record<string, any>>
+  extends EleColumnBase<T> {
+  type: "custom";
+}
+
+registerForm(
+  "custom",
+  defineFormItem<FtFormColumnCustom<any>>(props => {
+    const { valueComputed } = useFormItem({ props });
+    return () => (
+      <ElFormItem
+        label={props.column.title as string}
+        prop={getField(props.column)}
+      >
+        <ElInput v-model={valueComputed.value} />
+      </ElFormItem>
+    );
+  }),
+);
+```
+
+## 关于 Upload
+
+内置组件不包含上传。上传涉及接口地址、鉴权、文件校验、回显等强业务逻辑，不同项目差异很大，因此不提供开箱即用的实现，请参考 [自定义组件 Upload](/element/examples/custom-upload/) 自行注册。
+
+## 方法
+
+| 方法名         | 说明                  | 参数         | 返回值          |
+| -------------- | --------------------- | ------------ | --------------- |
+| getFormData    | 获取表单数据          | -            | `T`             |
+| resetToDefault | 重置表单到默认值      | -            | `Promise<void>` |
+| setFormData    | 直接替换当前表单值    | `Partial<T>` | `Promise<void>` |
+| setAsDefault   | 将当前值设为默认值    | `[FormData]` | `void`          |
+| formInstance   | Element Plus 表单实例 | -            | `FormInstance`  |
+
+## 组件类型
+
+| 类型            | 说明       | 对应组件                                                                   |
+| --------------- | ---------- | -------------------------------------------------------------------------- |
+| `auto-complete` | 自动补全   | [Autocomplete](https://element-plus.org/zh-CN/component/autocomplete.html) |
+| `cascader`      | 级联选择   | [Cascader](https://element-plus.org/zh-CN/component/cascader.html)         |
+| `checkbox`      | 复选框     | [Checkbox](https://element-plus.org/zh-CN/component/checkbox.html)         |
+| `color-picker`  | 颜色选择器 | [ColorPicker](https://element-plus.org/zh-CN/component/color-picker.html)  |
+| `date-picker`   | 日期选择器 | [DatePicker](https://element-plus.org/zh-CN/component/date-picker.html)    |
+| `input`         | 输入框     | [Input](https://element-plus.org/zh-CN/component/input.html)               |
+| `input-number`  | 数字输入框 | [InputNumber](https://element-plus.org/zh-CN/component/input-number.html)  |
+| `input-tag`     | 输入标签   | [InputTag](https://element-plus.org/zh-CN/component/input-tag.html)        |
+| `mention`       | 提及       | [Mention](https://element-plus.org/zh-CN/component/mention.html)           |
+| `radio`         | 单选框     | [Radio](https://element-plus.org/zh-CN/component/radio.html)               |
+| `rate`          | 评分       | [Rate](https://element-plus.org/zh-CN/component/rate.html)                 |
+| `select`        | 选择器     | [SelectV2](https://element-plus.org/zh-CN/component/select-v2.html)        |
+| `slider`        | 滑块       | [Slider](https://element-plus.org/zh-CN/component/slider.html)             |
+| `switch`        | 开关       | [Switch](https://element-plus.org/zh-CN/component/switch.html)             |
+| `time-picker`   | 时间选择器 | [TimePicker](https://element-plus.org/zh-CN/component/time-picker.html)    |
+| `time-select`   | 时间选择   | [TimeSelect](https://element-plus.org/zh-CN/component/time-select.html)    |
+| `tree-select`   | 树形选择   | [TreeSelect](https://element-plus.org/zh-CN/component/tree-select.html)    |

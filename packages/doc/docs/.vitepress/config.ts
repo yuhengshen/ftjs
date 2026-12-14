@@ -37,7 +37,7 @@ export default defineConfig({
         items: [
           { text: "@ftjs/antd", link: "/antd/" },
           { text: "@ftjs/tdesign 🚧", link: "/tdesign/" },
-          { text: "@ftjs/element 🚧", link: "/element/" },
+          { text: "@ftjs/element", link: "/element/" },
           { text: "@ftjs/vant 🚧", link: "#" },
         ],
       },
@@ -78,7 +78,7 @@ export default defineConfig({
           items: [
             { text: "@ftjs/antd", link: "/antd" },
             { text: "@ftjs/tdesign", link: "/tdesign" },
-            { text: "@ftjs/element 🚧", link: "#" },
+            { text: "@ftjs/element", link: "/element/" },
             { text: "@ftjs/vant 🚧", link: "#" },
           ],
         },
@@ -182,7 +182,26 @@ export default defineConfig({
         },
         {
           text: "表单",
-          items: [{ text: "FtEleForm", link: "/element/components/form/" }],
+          items: [
+            { text: "FtEleForm", link: "/element/components/form/" },
+            {
+              text: "FtEleFormSearch",
+              link: "/element/components/form-search/",
+            },
+          ],
+        },
+        {
+          text: "表格",
+          items: [{ text: "FtEleTable", link: "/element/components/table/" }],
+        },
+        {
+          text: "示例",
+          items: [
+            {
+              text: "自定义组件 Upload",
+              link: "/element/examples/custom-upload/",
+            },
+          ],
         },
       ],
     },

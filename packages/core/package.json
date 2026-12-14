@@ -8,7 +8,8 @@
   "scripts": {
     "build": "vite build",
     "minify": "pnpm dlx esbuild ./dist/index.js --minify --outfile=./dist/index.min.js",
-    "test": "vitest --typecheck",
+    "test": "vitest run --typecheck",
+    "test:watch": "vitest --typecheck",
     "test:coverage": "vitest run --coverage",
     "prepublishOnly": "pnpm build"
   },

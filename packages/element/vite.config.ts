@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import vueJsx from "@vitejs/plugin-vue-jsx";
 import dts from "vite-plugin-dts";
 import vue from "@vitejs/plugin-vue";
+import { libInjectCss } from "vite-plugin-lib-inject-css";
 import { fileURLToPath } from "node:url";
 
 export default defineConfig(({ mode }) => {
@@ -11,6 +12,8 @@ export default defineConfig(({ mode }) => {
     plugins: [
       vue(),
       vueJsx(),
+      // 构建产物自动注入 CSS 导入，使用方无需手动引入 style.css
+      !isTest && libInjectCss(),
       // 测试时不生成类型声明
       !isTest &&
         dts({
@@ -52,6 +55,13 @@ export default defineConfig(({ mode }) => {
         cssFileName: "index",
       },
       rollupOptions: {
+        // 保留 ./style.css 导出兼容手动引入，统一输出为 index.css
+        output: {
+          assetFileNames: assetInfo =>
+            assetInfo.names?.some(name => name.endsWith(".css"))
+              ? "index.css"
+              : "assets/[name][extname]",
+        },
         external: [
           "vue",
           "@ftjs/core",

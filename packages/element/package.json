@@ -45,6 +45,7 @@
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plugin-dts": "catalog:",
+    "vite-plugin-lib-inject-css": "^2.2.2",
     "vue-tsc": "catalog:",
     "vitest": "catalog:",
     "@vue/test-utils": "catalog:",

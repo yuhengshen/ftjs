@@ -16,8 +16,8 @@ defineOptions({
 });
 
 const props = withDefaults(defineProps<FtEleFormSearchProps<F>>(), {
-  width: "280px",
   gap: "15px 20px",
+  labelMode: "floating",
 });
 
 const locale = useLocale();
@@ -35,10 +35,20 @@ const {
   setAsDefault,
 } = useForm<FtEleFormSearchProps<F>>(props);
 
-const { formRef, formProps, handleSubmit, handleReset } = useEleForm(props, {
-  getFormData,
-  resetToDefault,
-});
+const { formRef, formProps, isFloating, handleSubmit, handleReset } =
+  useEleForm(props, {
+    getFormData,
+    resetToDefault,
+  });
+
+/**
+ * 每一项的宽度
+ *
+ * 浮动标签布局没有左侧 label 占位，默认宽度比传统布局窄一些
+ */
+const columnWidth = computed(
+  () => props.width ?? (isFloating.value ? "240px" : "280px"),
+);
 
 const settingModal = ref(false);
 const settingBtnRef = ref<{ $el: HTMLElement }>();
@@ -96,13 +106,22 @@ defineExpose({
     :style="{
       gap,
       display: 'grid',
-      gridTemplateColumns: `repeat(auto-fill, ${width})`,
+      gridTemplateColumns: `repeat(auto-fill, ${columnWidth})`,
+    }"
+    :class="{
+      'ft-ele-form--floating': isFloating,
+      'ft-ele-form--grid': true,
     }"
     v-bind="{ ...$attrs, ...formProps }"
     :model="form"
     @submit.prevent="handleSubmit"
   >
-    <FormContent :columns="visibleColumns" :is-view="isView" is-search />
+    <FormContent
+      :columns="visibleColumns"
+      :is-view="isView"
+      :floating="isFloating"
+      is-search
+    />
 
     <ElFormItem>
       <div class="ft-ele-search-actions">
@@ -120,7 +139,12 @@ defineExpose({
             {{ locale.form.settings }}
           </ElButton>
         </ElBadge>
-        <ElButton type="primary" :loading @click="handleSubmit">
+        <ElButton
+          type="primary"
+          :loading
+          native-type="submit"
+          @click.prevent="handleSubmit"
+        >
           {{ locale.form.search }}
         </ElButton>
         <ElButton type="danger" @click="handleReset">
@@ -136,6 +160,19 @@ defineExpose({
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+/*
+ * 浮动标签布局默认列宽较窄（240px），
+ * 收紧按钮间距与内边距，让三个按钮能放进一列
+ */
+.ft-ele-form--floating .ft-ele-search-actions {
+  gap: 8px;
+}
+
+.ft-ele-form--floating .ft-ele-search-actions :deep(.el-button) {
+  padding-right: 12px;
+  padding-left: 12px;
 }
 
 .ft-ele-search-badge {

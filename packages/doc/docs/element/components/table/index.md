@@ -19,11 +19,10 @@ Element Plus 的 `ElTableV2` 与 `ElTable` 在表格能力上有明显差异：
 因此本适配器的表格选择 `vxe-table`：分组表头、冻结列、行内编辑、列配置都是原生能力，封装层只需做字段映射。
 
 ::: warning 依赖说明
-表格是独立子入口，使用 `FtEleVxeTable` 需要同时安装 `vxe-table`、`vxe-pc-ui`、`xe-utils` 并引入样式：
+表格是独立子入口，使用 `FtEleVxeTable` 需要同时安装 `vxe-table`、`vxe-pc-ui`、`xe-utils`：
 
 ```ts
 import { FtEleVxeTable } from "@ftjs/element/vxe-table";
-import "@ftjs/element/style.css";
 ```
 
 `vxe-table` 与 Element Plus 相互独立，主题变量是 `--vxe-ui-*`（Element 是 `--el-*`）。
@@ -305,7 +304,6 @@ FtEleVxeTable 支持 VXE-Table 的所有插槽，另外对分页和 loading 提�
 ```vue
 <script setup lang="ts">
 import { FtEleVxeTable, FtEleVxeTableProps } from "@ftjs/element/vxe-table";
-import "@ftjs/element/style.css";
 import { ref, useTemplateRef } from "vue";
 
 const tableRef = useTemplateRef("table");

@@ -295,4 +295,114 @@ describe("FtEleForm", () => {
     expect(firstSubmit).not.toHaveBeenCalled();
     expect(secondSubmit).toHaveBeenCalledTimes(1);
   });
+
+  it("labelMode=floating 时切换浮动标签布局", async () => {
+    const columns: FtEleFormProps<FormData>["columns"] = [
+      { field: "name", title: "姓名", type: "input" },
+      {
+        field: "age",
+        title: "年龄",
+        type: "input-number",
+        defaultValue: 0,
+      },
+    ];
+
+    const wrapper = mount(FtEleForm, {
+      props: { columns, formData: {}, labelMode: "floating" },
+    });
+
+    await flush();
+
+    expect(wrapper.find("form").classes()).toContain("ft-ele-form--floating");
+    expect(wrapper.find("form").classes()).toContain("el-form--label-top");
+
+    const [nameItem, ageItem] = wrapper.findAll(".el-form-item");
+    // 空值不浮动，0 也算有值
+    expect(nameItem.classes()).not.toContain("is-filled");
+    expect(ageItem.classes()).toContain("is-filled");
+  });
+
+  it("浮动标签缺口使用独立元素，不占用必填星号的伪元素", async () => {
+    const columns: FtEleFormProps<FormData>["columns"] = [
+      {
+        field: "name",
+        title: "姓名",
+        type: "input",
+        rules: [{ required: true, message: "请输入姓名" }],
+      },
+    ];
+
+    const wrapper = mount(FtEleForm, {
+      props: { columns, formData: {}, labelMode: "floating" },
+    });
+
+    await flush();
+
+    const label = wrapper.find(".el-form-item__label");
+    expect(label.find(".ft-ele-floating-notch").exists()).toBe(true);
+    expect(label.text()).toContain("姓名");
+  });
+
+  it("valueGetter 转换后有值时同样标记 is-filled", async () => {
+    const columns: FtEleFormProps<FormData>["columns"] = [
+      {
+        field: "name",
+        title: "姓名",
+        type: "input",
+        valueGetter: v => v ?? "未定价",
+      },
+    ];
+
+    const wrapper = mount(FtEleForm, {
+      props: { columns, formData: {}, labelMode: "floating" },
+    });
+
+    await flush();
+
+    expect(wrapper.find(".el-form-item").classes()).toContain("is-filled");
+  });
+
+  it("没有 title 时不渲染缺口元素", async () => {
+    const columns: FtEleFormProps<FormData>["columns"] = [
+      {
+        field: "name",
+        type: "input",
+      },
+    ];
+
+    const wrapper = mount(FtEleForm, {
+      props: { columns, formData: {}, labelMode: "floating" },
+    });
+
+    await flush();
+
+    expect(wrapper.find(".ft-ele-floating-notch").exists()).toBe(false);
+  });
+
+  it("查看态不启用浮动标签布局", async () => {
+    const columns: FtEleFormProps<FormData>["columns"] = [
+      {
+        field: "name",
+        title: "姓名",
+        type: "input",
+        defaultValue: "张三",
+      },
+    ];
+
+    const wrapper = mount(FtEleForm, {
+      props: {
+        columns,
+        formData: {},
+        labelMode: "floating",
+        isView: true,
+      },
+    });
+
+    await flush();
+
+    expect(wrapper.find("form").classes()).not.toContain(
+      "ft-ele-form--floating",
+    );
+    expect(wrapper.text()).toContain("张三");
+  });
 });

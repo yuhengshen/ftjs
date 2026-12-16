@@ -6,15 +6,6 @@
 
 FtEleFormSearch 组件通常通过表格列的 `search` 属性间接使用，也可以单独使用。它针对搜索场景做了布局优化，并提供筛选项的显隐、拖拽排序与缓存能力。
 
-::: tip 样式
-搜索表单的「配置」面板样式在构建产物中是独立的样式文件，单独使用 `FtEleFormSearch` 或表格组件时需引入：
-
-```ts
-import "@ftjs/element/style.css";
-```
-
-:::
-
 <script setup lang="ts">
 import FormSearch from "./demo.vue";
 </script>
@@ -33,16 +24,21 @@ import FormSearch from "./demo.vue";
 
 ## 组件属性
 
-| 属性名            | 说明                             | 类型                   | 默认值            |
-| ----------------- | -------------------------------- | ---------------------- | ----------------- |
-| formData          | 表单数据（v-model:formData）     | `T`                    | 根据`columns`生成 |
-| columns           | 表单列定义                       | `FtEleFormColumn<T>[]` | -                 |
-| cache             | 筛选项配置缓存标识               | `string`               | -                 |
-| width             | 每一项的宽度                     | `string`               | `'280px'`         |
-| gap               | 每一项的间距                     | `string`               | `'15px 20px'`     |
-| loading           | 查询按钮 loading 状态            | `boolean`              | -                 |
-| modalZIndex       | 配置浮层的 z-index               | `number`               | -                 |
-| internalFormProps | Element Plus Form 组件的原生属性 | `FormProps`            | -                 |
+| 属性名            | 说明                                     | 类型                   | 默认值                          |
+| ----------------- | ---------------------------------------- | ---------------------- | ------------------------------- |
+| formData          | 表单数据（v-model:formData）             | `T`                    | 根据`columns`生成               |
+| columns           | 表单列定义                               | `FtEleFormColumn<T>[]` | -                               |
+| cache             | 筛选项配置缓存标识                       | `string`               | -                               |
+| width             | 每一项的宽度                             | `string`               | 浮动 `'240px'` / 默认 `'280px'` |
+| gap               | 每一项的间距                             | `string`               | `'15px 20px'`                   |
+| labelMode         | 标签布局模式，`'default'` / `'floating'` | `FormLabelMode`        | `'floating'`                    |
+| loading           | 查询按钮 loading 状态                    | `boolean`              | -                               |
+| modalZIndex       | 配置浮层的 z-index                       | `number`               | -                               |
+| internalFormProps | Element Plus Form 组件的原生属性         | `FormProps`            | -                               |
+
+::: tip 浮动标签
+搜索表单默认使用浮动标签布局（`labelMode="floating"`）：标签在输入框内充当 placeholder，聚焦或有值后浮到输入框左上角并骑在边框线上，输入框保持默认高度，同时避免固定 label 宽度浪费横向空间。浮动布局默认列宽为 `240px`，日期范围输入只占一列（`datetimerange` 需要完整显示日期和时间，仍占两列）；需要传统左侧标签布局时传 `label-mode="default"`（默认列宽 `280px`，日期范围占两列）。
+:::
 
 ## 事件
 

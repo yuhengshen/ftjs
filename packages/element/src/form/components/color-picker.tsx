@@ -20,7 +20,7 @@ export interface FtFormColumnColorPicker<T extends Record<string, any>>
 export default defineFormItem<FtFormColumnColorPicker<any>>(props => {
   const { valueComputed } = useFormItem({ props });
 
-  const formItemProps = useFormItemProps(props.column);
+  const formItemProps = useFormItemProps(props.column, valueComputed);
 
   return () => {
     return (

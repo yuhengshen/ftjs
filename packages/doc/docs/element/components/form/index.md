@@ -30,17 +30,32 @@ import Form from "./demo.vue";
 
 FtEleForm 组件继承了 @ftjs/core 的表单属性，并扩展了 Element Plus 特有的属性：
 
-| 属性名            | 说明                             | 类型                   | 默认值            |
-| ----------------- | -------------------------------- | ---------------------- | ----------------- |
-| formData          | 表单数据（v-model:formData）     | `T`                    | 根据`columns`生成 |
-| columns           | 表单列定义                       | `FtEleFormColumn<T>[]` | -                 |
-| internalFormProps | Element Plus Form 组件的原生属性 | `FormProps`            | -                 |
-| width             | 表单宽度                         | `string`               | -                 |
-| hideFooter        | 隐藏底部按钮                     | `boolean`              | `false`           |
-| hideConfirm       | 隐藏提交按钮                     | `boolean`              | `false`           |
-| hideReset         | 隐藏重置按钮                     | `boolean`              | `false`           |
-| confirmText       | 提交按钮文本                     | `string`               | `'确认'`          |
-| resetText         | 重置按钮文本                     | `string`               | `'重置'`          |
+| 属性名            | 说明                                     | 类型                   | 默认值            |
+| ----------------- | ---------------------------------------- | ---------------------- | ----------------- |
+| formData          | 表单数据（v-model:formData）             | `T`                    | 根据`columns`生成 |
+| columns           | 表单列定义                               | `FtEleFormColumn<T>[]` | -                 |
+| labelMode         | 标签布局模式，`'default'` / `'floating'` | `FormLabelMode`        | `'default'`       |
+| internalFormProps | Element Plus Form 组件的原生属性         | `FormProps`            | -                 |
+| width             | 表单宽度                                 | `string`               | -                 |
+| hideFooter        | 隐藏底部按钮                             | `boolean`              | `false`           |
+| hideConfirm       | 隐藏提交按钮                             | `boolean`              | `false`           |
+| hideReset         | 隐藏重置按钮                             | `boolean`              | `false`           |
+| confirmText       | 提交按钮文本                             | `string`               | `'确认'`          |
+| resetText         | 重置按钮文本                             | `string`               | `'重置'`          |
+
+## 浮动标签布局
+
+`labelMode="floating"` 采用 Material Design 描边风格：标签默认居中显示在输入框内充当 placeholder；聚焦或已有值时浮到输入框左上角、骑在边框线上，输入框保持组件默认高度不被撑大，也省掉了左侧固定的 label 宽度。
+
+```vue
+<FtEleForm label-mode="floating" :columns :formData />
+```
+
+- 默认布局保持不变，只有显式指定 `labelMode="floating"` 才启用
+- 输入框、选择器、日期/时间选择器、数字输入框、输入标签等都支持浮动标签
+- `checkbox`、`radio`、`switch`、`slider`、`rate`、`color-picker` 这类没有输入框承载标签的控件，标签定位在其他组件相同的位置（左上角），只是没有边框
+- 查看态（`isView`）下自动回退为普通标签展示
+- 缺口遮罩覆盖标签处的顶边及其附近抗锯齿边缘，颜色默认取 `--el-bg-color`（白色页面）；容器不是白色背景时，在容器上覆盖 `--ft-ele-floating-label-bg` 为容器背景色，缺口才能和周围背景融合
 
 ## 表单列扩展属性
 

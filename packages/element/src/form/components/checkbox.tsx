@@ -47,7 +47,7 @@ export interface FtFormColumnCheckbox<T extends Record<string, any>>
 export default defineFormItem<FtFormColumnCheckbox<any>>(props => {
   const { valueComputed } = useFormItem({ props });
 
-  const formItemProps = useFormItemProps(props.column);
+  const formItemProps = useFormItemProps(props.column, valueComputed);
 
   const type = computed(() => {
     return props.unrefsProps?.type || "default";

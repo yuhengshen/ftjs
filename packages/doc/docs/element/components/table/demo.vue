@@ -1,6 +1,5 @@
 <script setup lang="tsx">
 import { FtEleVxeTable, FtEleVxeTableProps } from "@ftjs/element/vxe-table";
-import "@ftjs/element/style.css";
 import { ref, useTemplateRef } from "vue";
 import { ElButton, ElButtonGroup, ElMessage, ElTag } from "element-plus";
 

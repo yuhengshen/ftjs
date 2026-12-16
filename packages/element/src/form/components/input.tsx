@@ -19,7 +19,7 @@ export interface FtFormColumnInput<T extends Record<string, any>>
 export default defineFormItem<FtFormColumnInput<any>>(props => {
   const { valueComputed } = useFormItem({ props });
 
-  const formItemProps = useFormItemProps(props.column);
+  const formItemProps = useFormItemProps(props.column, valueComputed);
   const locale = useLocale();
 
   const renderText = () => {

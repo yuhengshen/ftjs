@@ -12,6 +12,14 @@
   background: transparent;
 }
 
+/*
+ * 示例容器背景是浅灰（--vp-c-bg-soft），不是默认的白色，
+ * 浮动标签遮住顶边缺口的颜色要跟随容器背景，否则缺口处会露出白块
+ */
+.plugin-tabs {
+  --ft-ele-floating-label-bg: var(--vp-c-bg-soft);
+}
+
 .vxe-table--scroll-y-handle,
 .vxe-table--body-inner-wrapper {
   /* 阻止滚动穿透 */

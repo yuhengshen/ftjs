@@ -7,10 +7,19 @@ import type {
 } from "@ftjs/core";
 import type { FormInstance, FormProps } from "element-plus";
 import type { FtEleFormColumn } from "./register";
+import type { FormLabelMode } from "./composables";
+
+export type { FormLabelMode } from "./composables";
 
 interface FtFormProps<F extends Record<string, any>>
   extends FtBaseFormProps<F> {
   columns: FtEleFormColumn<F>[];
+  /**
+   * 表单标签布局模式
+   *
+   * @default 'default'（FtEleFormSearch 默认为 'floating'）
+   */
+  labelMode?: FormLabelMode;
   /**
    * 内部 form 属性
    *
@@ -59,9 +68,12 @@ export interface FtEleFormProps<F extends Record<string, any>>
 export interface FtEleFormSearchProps<F extends Record<string, any>>
   extends FtFormProps<F> {
   /**
-   * 每一项的宽度，用于对齐搜索框，日期范围输入框宽度为2倍
+   * 每一项的宽度，用于对齐搜索框
    *
-   * @default '280px'
+   * 默认标签布局下日期范围输入框宽度为 2 倍；
+   * 浮动标签布局下除 `datetimerange` 外都占一列
+   *
+   * @default 'floating' 模式下为 '240px'，'default' 模式下为 '280px'
    */
   width?: string;
   /**

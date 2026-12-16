@@ -1,5 +1,0 @@
-/*
- * 源码模式下组件样式由各 SFC 的 scoped CSS 提供，
- * 构建产物中会被提取到 dist/index.css。
- * 这个文件仅用于让文档站按包名引用 `@ftjs/element/style.css`。
- */

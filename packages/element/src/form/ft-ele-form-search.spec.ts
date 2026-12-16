@@ -7,6 +7,7 @@ import type { FtEleFormSearchProps } from "./index";
 interface SearchData {
   name?: string;
   status?: string;
+  date?: string[];
 }
 
 const flush = async () => {
@@ -96,5 +97,135 @@ describe("FtEleFormSearch", () => {
       .find(button => button.text() === "配置");
 
     expect(settingButton).toBeTruthy();
+  });
+
+  it("默认使用浮动标签布局", async () => {
+    const wrapper = mount(FtEleFormSearch, {
+      props: { columns, formData: {} },
+    });
+
+    await flush();
+
+    expect(wrapper.find("form").classes()).toContain("ft-ele-form--floating");
+    expect(wrapper.find("form").classes()).toContain("el-form--label-top");
+    expect(wrapper.find(".el-form-item").classes()).not.toContain("is-filled");
+  });
+
+  it("labelMode=default 时恢复默认标签布局", async () => {
+    const wrapper = mount(FtEleFormSearch, {
+      props: { columns, formData: {}, labelMode: "default" },
+    });
+
+    await flush();
+
+    expect(wrapper.find("form").classes()).not.toContain(
+      "ft-ele-form--floating",
+    );
+    expect(wrapper.find("input").attributes("placeholder")).toBe("请输入");
+    expect(wrapper.find(".el-form-item__label").attributes("style")).toContain(
+      "width: 100px",
+    );
+  });
+
+  it("有值时表单项标记 is-filled，非输入框控件按类型标记", async () => {
+    const wrapper = mount(FtEleFormSearch, {
+      props: {
+        columns: [
+          {
+            field: "name",
+            title: "姓名",
+            type: "input",
+            defaultValue: "张三",
+          },
+          {
+            field: "status",
+            title: "状态",
+            type: "select",
+            props: { options: [] },
+          },
+          {
+            field: "enabled",
+            title: "启用",
+            type: "switch",
+          },
+        ],
+        formData: {},
+      },
+    });
+
+    await flush();
+
+    const [nameItem, statusItem, switchItem] = wrapper.findAll(".el-form-item");
+    expect(nameItem.classes()).toContain("is-filled");
+    expect(statusItem.classes()).not.toContain("is-filled");
+    expect(switchItem.classes()).toContain("is-stacked-label");
+  });
+
+  it("浮动布局默认列宽 240px，可通过 width 覆盖", async () => {
+    const wrapper = mount(FtEleFormSearch, {
+      props: { columns, formData: {} },
+    });
+
+    await flush();
+
+    expect(wrapper.find("form").attributes("style")).toContain(
+      "repeat(auto-fill, 240px)",
+    );
+
+    await wrapper.setProps({ width: "300px" });
+    await flush();
+
+    expect(wrapper.find("form").attributes("style")).toContain(
+      "repeat(auto-fill, 300px)",
+    );
+  });
+
+  it("日期范围输入在浮动布局占一列，默认布局占两列", async () => {
+    const rangeColumns: FtEleFormSearchProps<SearchData>["columns"] = [
+      ...columns,
+      {
+        field: "date",
+        title: "创建时间",
+        type: "date-picker",
+        props: { type: "daterange" },
+      },
+    ];
+
+    const floating = mount(FtEleFormSearch, {
+      props: { columns: rangeColumns, formData: {} },
+    });
+    await flush();
+    const floatingDate = floating.findAll(".el-form-item")[2];
+    expect(floatingDate.attributes("style") ?? "").not.toContain("span 2");
+
+    const normal = mount(FtEleFormSearch, {
+      props: { columns: rangeColumns, formData: {}, labelMode: "default" },
+    });
+    await flush();
+    const normalDate = normal.findAll(".el-form-item")[2];
+    expect(normalDate.attributes("style")).toContain("span 2");
+    expect(normal.find("form").attributes("style")).toContain(
+      "repeat(auto-fill, 280px)",
+    );
+  });
+
+  it("浮动布局下 datetimerange 仍占两列", async () => {
+    const rangeColumns: FtEleFormSearchProps<SearchData>["columns"] = [
+      ...columns,
+      {
+        field: "date",
+        title: "创建时间",
+        type: "date-picker",
+        props: { type: "datetimerange" },
+      },
+    ];
+
+    const wrapper = mount(FtEleFormSearch, {
+      props: { columns: rangeColumns, formData: {} },
+    });
+    await flush();
+
+    const dateItem = wrapper.findAll(".el-form-item")[2];
+    expect(dateItem.attributes("style")).toContain("span 2");
   });
 });

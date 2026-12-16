@@ -24,11 +24,7 @@
 npm i @ftjs/core @ftjs/element // [!=npm auto]
 ```
 
-使用表格 `FtEleVxeTable` 时额外安装 `vxe-table`、`vxe-pc-ui`、`xe-utils`，并引入样式：
-
-```ts
-import "@ftjs/element/style.css";
-```
+使用表格 `FtEleVxeTable` 时额外安装 `vxe-table`、`vxe-pc-ui`、`xe-utils`。
 
 ## 组件列表
 
@@ -42,7 +38,7 @@ import "@ftjs/element/style.css";
 
 ## 注意事项
 
-- `FtEleVxeTable` 位于子入口 `@ftjs/element/vxe-table`，基于 `vxe-table` 实现，需额外安装 `vxe-table`、`vxe-pc-ui`、`xe-utils`，并引入 `@ftjs/element/style.css`。表单部分不依赖 vxe。
+- `FtEleVxeTable` 位于子入口 `@ftjs/element/vxe-table`，基于 `vxe-table` 实现，需额外安装 `vxe-table`、`vxe-pc-ui`、`xe-utils`。表单部分不依赖 vxe。
 - 表单校验通过 `ElForm` 的 `rules` + `FormItem.prop` 完成，列定义中的 `rules` 支持传入 `ref` / `computed` / `getter`。
 - 行内编辑的校验由 vxe-table 负责，使用 vxe 的 `ValidatorRule`（`content` / `validator`），与表单的 Element Plus 规则区分。
 

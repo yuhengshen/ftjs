@@ -15,6 +15,7 @@ feat(element): 补齐表单能力并新增搜索表单与表格组件
 - 补齐 `width`、`confirmText`、`resetText` 属性
 - 新增列 `extra` 说明文字，`rules` 支持 `ref` / `computed` / `getter`
 - 导出 `registerForm`、`defineFormItem`、`EleColumnBase` 等扩展能力，业务可注册自定义组件
+- 新增 `labelMode="floating"` 浮动标签布局（Material Design 描边风格）：标签位于输入框内充当 placeholder，聚焦或有值时浮到输入框左上角骑在边框线上（背景遮罩形成缺口），输入框保持默认高度；无输入框的控件标签同样定位在左上角；搜索表单默认启用，`FtEleForm` 按需开启，查看态自动回退普通标签
 
 ### 新增 FtEleFormSearch
 
@@ -33,7 +34,7 @@ feat(element): 补齐表单能力并新增搜索表单与表格组件
 - 行内校验使用 vxe-table 的 `ValidatorRule`（`content` / `validator`），与表单的 Element Plus 规则区分
 - 配置 `edit.field` 且与列 `field` 不同时，校验规则会自动重定向到编辑字段取值
 - 列配置：工具栏默认展示「全屏」「列设置」，面板支持显隐 / 拖拽 / 冻结 / 持久化（传 `cache` 时启用）；`toolbarConfig` / `customConfig` 可覆盖
-- 表格位于子入口 `@ftjs/element/vxe-table`，根入口只导出表单；新增样式导出 `@ftjs/element/style.css`；`vxe-table`、`vxe-pc-ui`、`xe-utils` 为可选 peer 依赖
+- 表格位于子入口 `@ftjs/element/vxe-table`，根入口只导出表单；构建产物自动注入样式导入（同时保留 `@ftjs/element/style.css` 导出兼容手动引入）；`vxe-table`、`vxe-pc-ui`、`xe-utils` 为可选 peer 依赖
 - 分页默认渲染在 VxeGrid 内部，支持 `pager` / `loading` 自定义插槽
 
 ### 其他
@@ -48,7 +49,7 @@ feat(element): 补齐表单能力并新增搜索表单与表格组件
   - 编辑状态改由 vxe 管理：`startEdit` / `saveEdit` / `cancelEdit` / `validateEdit` → 通过 `gridRef` 调用 `setEditRow` / `clearEdit` / `revertData` / `validate`
   - 列配置不再使用 `columnSettings` / `enableFixedSetting`，改用 `internalTableProps.toolbarConfig` + `customConfig`
   - `columnWidthMode` 移除，vxe 用 `width` / `minWidth` 自行控制
-  - 表格入口从 `@ftjs/element` 改为 `@ftjs/element/vxe-table`，并需引入 `@ftjs/element/style.css`
+  - 表格入口从 `@ftjs/element` 改为 `@ftjs/element/vxe-table`，样式由构建产物自动注入
   - 行内编辑校验规则改为 vxe 的 `ValidatorRule`（`content` 而非 `message`，`validator` 接收 `{ cellValue }`）
   - `peerDependencies` 新增可选依赖 `vxe-table`、`vxe-pc-ui`、`xe-utils`
   - `@ftjs/core` 最低版本提升到 `^2.1.0`（表单使用 `setFormData`）

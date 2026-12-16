@@ -19,7 +19,7 @@ export interface FtFormColumnSwitch<T extends Record<string, any>>
 export default defineFormItem<FtFormColumnSwitch<any>>(props => {
   const { valueComputed } = useFormItem({ props });
 
-  const formItemProps = useFormItemProps(props.column);
+  const formItemProps = useFormItemProps(props.column, valueComputed);
 
   const renderText = () => {
     const activeText = props.unrefsProps?.activeText ?? "是";

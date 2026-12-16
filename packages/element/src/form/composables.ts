@@ -1,9 +1,10 @@
-import { getField, set } from "@ftjs/core";
+import { get, getField, set, useFormInject } from "@ftjs/core";
 import {
   computed,
   ref,
   toValue,
   type MaybeRefOrGetter,
+  type Ref,
   type VNodeChild,
 } from "vue";
 import type {
@@ -13,6 +14,43 @@ import type {
   FormPropsPublic,
 } from "element-plus";
 import type { EleColumnBase } from "./define";
+import "./floating-label.css";
+
+/**
+ * 表单标签布局模式
+ *
+ * - `default`：标签在输入框左侧（Element Plus 默认布局）
+ * - `floating`：标签浮动在输入框内部，空值时充当 placeholder，聚焦或有值时移动到左上角
+ */
+export type FormLabelMode = "default" | "floating";
+
+/**
+ * 空值判断（0、false 都算有值）
+ */
+export const isEmptyFormValue = (value: any): boolean => {
+  if (value == null || value === "") return true;
+  if (Array.isArray(value)) return value.every(isEmptyFormValue);
+  return false;
+};
+
+/**
+ * 判断表单项是否已有值
+ *
+ * 字段组件会传入基于 valueComputed（含 valueGetter / fields）计算的 filled；
+ * 直接使用 FtEleFormItem 时按 prop 从表单数据兜底
+ */
+export const useFilledState = (props: {
+  prop?: string | string[];
+  filled?: boolean;
+}) => {
+  const form = useFormInject()?.form;
+  return computed(() => {
+    if (props.filled != null) return props.filled;
+    if (!props.prop || !form) return false;
+    const path = Array.isArray(props.prop) ? props.prop.join(".") : props.prop;
+    return Boolean(path) && !isEmptyFormValue(get(form.value, path));
+  });
+};
 
 export interface FtEleFormItemProps {
   /**
@@ -27,10 +65,15 @@ export interface FtEleFormItemProps {
    * 表单项下方的说明文字
    */
   extra?: VNodeChild;
+  /**
+   * 是否已有值，用于浮动标签布局把标签固定在左上角
+   */
+  filled?: boolean;
 }
 
 export const useFormItemProps = <T extends Record<string, any>>(
   column: EleColumnBase<T>,
+  value?: Ref<any>,
 ) => {
   return computed<FtEleFormItemProps>(() => {
     const field = getField(column);
@@ -43,6 +86,7 @@ export const useFormItemProps = <T extends Record<string, any>>(
       prop,
       label,
       extra,
+      filled: value ? !isEmptyFormValue(value.value) : undefined,
     };
   });
 };
@@ -80,6 +124,8 @@ export interface UseEleFormProps<F extends Record<string, any>> {
   columns: EleColumnBase<F>[];
   onSubmit?: (formData: F) => Promise<void> | void;
   internalFormProps?: Partial<FormProps>;
+  labelMode?: FormLabelMode;
+  isView?: boolean;
 }
 
 export interface UseEleFormApi<F extends Record<string, any>> {
@@ -104,11 +150,19 @@ export const useEleForm = <F extends Record<string, any>>(
 
   const { rules } = useRules(props);
 
+  // 查看态使用普通的 label 展示，不启用浮动标签
+  const isFloating = computed(
+    () => props.labelMode === "floating" && !props.isView,
+  );
+
   const formProps = computed<FormPropsPublic>(() => {
     return {
       labelWidth: 100,
       rules: rules.value,
       ...props.internalFormProps,
+      // 标签改为绝对定位在输入框内部，
+      // 使用 top 布局让 ElFormItem 不输出 labelWidth 的宽度与 content 偏移
+      ...(isFloating.value ? { labelPosition: "top" as const } : {}),
     };
   });
 
@@ -131,6 +185,7 @@ export const useEleForm = <F extends Record<string, any>>(
     formRef,
     rules,
     formProps,
+    isFloating,
     handleSubmit,
     handleReset,
   };

@@ -14,5 +14,6 @@ export type {
   FtEleFormColumn,
   EleColumnBase,
   FormItemProps,
+  FormLabelMode,
   RegisterColumnMap,
 } from "./form";

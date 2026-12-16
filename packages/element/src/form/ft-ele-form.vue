@@ -23,10 +23,11 @@ const {
   setFormData,
 } = useForm<FtEleFormProps<F>>(props);
 
-const { formRef, formProps, handleSubmit, handleReset } = useEleForm(props, {
-  getFormData,
-  resetToDefault,
-});
+const { formRef, formProps, isFloating, handleSubmit, handleReset } =
+  useEleForm(props, {
+    getFormData,
+    resetToDefault,
+  });
 
 defineExpose({
   formInstance: formRef,
@@ -41,6 +42,7 @@ defineExpose({
   <ElForm
     ref="formRef"
     :style="{ width }"
+    :class="{ 'ft-ele-form--floating': isFloating }"
     v-bind="{ ...$attrs, ...formProps }"
     :model="form"
     @submit.prevent="handleSubmit"
@@ -51,10 +53,15 @@ defineExpose({
 
     <ElFormItem
       v-if="!hideFooter && !$slots.footer && !isView"
-      label=" "
+      :label="isFloating ? undefined : ' '"
       :colon="false"
     >
-      <ElButton v-if="!hideConfirm" type="primary" @click="handleSubmit">
+      <ElButton
+        v-if="!hideConfirm"
+        type="primary"
+        native-type="submit"
+        @click.prevent="handleSubmit"
+      >
         {{ confirmText ?? locale.form.submit }}
       </ElButton>
       <ElButton v-if="!hideReset" type="danger" @click="handleReset">

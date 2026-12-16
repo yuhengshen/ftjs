@@ -40,12 +40,27 @@ export default defineConfig(({ mode }) => {
       emptyOutDir: true,
       minify: false,
       lib: {
-        entry: "./src/index.ts",
+        // 拆成两个入口：根入口只导出表单，避免使用表单时解析 vxe-table
+        entry: {
+          index: fileURLToPath(new URL("./src/index.ts", import.meta.url)),
+          "vxe-table/index": fileURLToPath(
+            new URL("./src/vxe-table/index.ts", import.meta.url),
+          ),
+        },
         formats: ["es"],
-        fileName: "index",
+        fileName: (_format, entryName) => `${entryName}.js`,
+        cssFileName: "index",
       },
       rollupOptions: {
-        external: ["vue", "@ftjs/core", "dayjs", "element-plus"],
+        external: [
+          "vue",
+          "@ftjs/core",
+          "dayjs",
+          "element-plus",
+          "vxe-table",
+          "vxe-pc-ui",
+          "xe-utils",
+        ],
       },
     },
     test: {
@@ -54,7 +69,7 @@ export default defineConfig(({ mode }) => {
       setupFiles: ["src/test-setup.ts"],
       server: {
         deps: {
-          inline: ["element-plus"],
+          inline: ["element-plus", "vxe-table"],
         },
       },
     },

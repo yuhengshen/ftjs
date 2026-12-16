@@ -14,6 +14,7 @@ import {
   ref,
   toValue,
   useTemplateRef,
+  useSlots,
 } from "vue";
 import {
   VxeColumnSlotTypes,
@@ -210,6 +211,9 @@ async function refresh() {
 }
 
 const definedSlots: (string | number)[] = ["pager", "loading"];
+const slots = useSlots();
+const forwardSlots = () =>
+  Object.keys(slots).filter(name => !definedSlots.includes(name));
 const searchRef = useTemplateRef("search");
 const gridRef = ref<VxeGridInstance<T>>();
 
@@ -315,12 +319,8 @@ defineExpose({
           </div>
         </template>
 
-        <template v-for="(_, name) in $slots" #[name]="slotData">
-          <slot
-            v-if="!definedSlots.includes(name)"
-            :name="name"
-            v-bind="slotData"
-          />
+        <template v-for="name in forwardSlots()" #[name]="slotData" :key="name">
+          <slot :name="name" v-bind="slotData" />
         </template>
       </VxeGrid>
     </div>

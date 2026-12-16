@@ -17,3 +17,26 @@
   /* 阻止滚动穿透 */
   overscroll-behavior: contain;
 }
+
+/*
+ * 隔离 VitePress 的 markdown 表格样式
+ *
+ * VitePress 对 .vp-doc 内的 table / th / td 有全局样式
+ * （padding: 8px 16px、table-layout: fixed、border-collapse 等），
+ * 会污染示例里的 vxe 表格，导致表头行高异常、列宽错乱。
+ * 这里让示例内的 vxe 表格恢复自己的布局规则。
+ */
+.vp-doc .vxe-table table {
+  table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 0;
+  font-size: inherit;
+}
+
+.vp-doc .vxe-table th,
+.vp-doc .vxe-table td {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}

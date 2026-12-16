@@ -2,6 +2,7 @@
 import { getField, useForm, useLocale } from "@ftjs/core";
 import { FtEleFormSearchProps } from "./index";
 import { ElForm, ElFormItem, ElButton, ElBadge } from "element-plus";
+import { Setting } from "@element-plus/icons-vue";
 import { computed, ref, toValue } from "vue";
 import FormContent from "./form-content.vue";
 import { useEleForm } from "./composables";
@@ -40,6 +41,8 @@ const { formRef, formProps, handleSubmit, handleReset } = useEleForm(props, {
 });
 
 const settingModal = ref(false);
+const settingBtnRef = ref<{ $el: HTMLElement }>();
+const settingAnchor = computed(() => settingBtnRef.value?.$el ?? null);
 
 const settingColumns = computed<ColumnsSettingNode[]>(() => {
   return props.columns.map(column => ({
@@ -77,6 +80,7 @@ defineExpose({
     :columns="settingColumns"
     :checked="columnsChecked"
     :sort="columnsSort"
+    :anchor-el="settingAnchor"
     :z-index="modalZIndex"
     @save="onSettingSave"
     @reset="
@@ -101,9 +105,18 @@ defineExpose({
     <FormContent :columns="visibleColumns" :is-view="isView" is-search />
 
     <ElFormItem>
-      <div style="display: flex; gap: 10px">
-        <ElBadge v-if="cache" :value="hideCountNum">
-          <ElButton @click="settingModal = true">
+      <div class="ft-ele-search-actions">
+        <ElBadge
+          v-if="cache"
+          :value="hideCountNum"
+          :hidden="hideCountNum === 0"
+          class="ft-ele-search-badge"
+        >
+          <ElButton
+            ref="settingBtnRef"
+            :icon="Setting"
+            @click="settingModal = true"
+          >
             {{ locale.form.settings }}
           </ElButton>
         </ElBadge>
@@ -117,3 +130,25 @@ defineExpose({
     </ElFormItem>
   </ElForm>
 </template>
+
+<style scoped>
+.ft-ele-search-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ft-ele-search-badge {
+  display: flex;
+  align-items: center;
+}
+
+/*
+ * 按钮间距统一由容器 gap 控制。
+ * Element Plus 对相邻按钮还有 `.el-button + .el-button { margin-left: 12px }`，
+ * 会让紧挨着的按钮比带 Badge 包裹的按钮多出 12px 间距。
+ */
+.ft-ele-search-actions :deep(.el-button + .el-button) {
+  margin-left: 0;
+}
+</style>

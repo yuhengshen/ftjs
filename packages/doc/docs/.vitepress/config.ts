@@ -17,6 +17,14 @@ export default defineConfig({
           __dirname,
           "../../../../tdesign/src/index.ts",
         ),
+        "@ftjs/element/style.css": path.resolve(
+          __dirname,
+          "../../../../element/src/style.css",
+        ),
+        "@ftjs/element/vxe-table": path.resolve(
+          __dirname,
+          "../../../../element/src/vxe-table/index.ts",
+        ),
         "@ftjs/element": path.resolve(
           __dirname,
           "../../../../element/src/index.ts",
@@ -192,7 +200,9 @@ export default defineConfig({
         },
         {
           text: "表格",
-          items: [{ text: "FtEleTable", link: "/element/components/table/" }],
+          items: [
+            { text: "FtEleVxeTable", link: "/element/components/table/" },
+          ],
         },
         {
           text: "示例",

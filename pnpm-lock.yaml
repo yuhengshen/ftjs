@@ -9,6 +9,9 @@ catalogs:
     '@ant-design/icons-vue':
       specifier: ^7.0.1
       version: 7.0.1
+    '@element-plus/icons-vue':
+      specifier: ^2.3.1
+      version: 2.3.1
     '@eslint/js':
       specifier: ^9.20.0
       version: 9.21.0
@@ -84,6 +87,9 @@ catalogs:
     vxe-table:
       specifier: 4.11.15
       version: 4.11.15
+    xe-utils:
+      specifier: 3.5.14
+      version: 3.5.14
 
 importers:
 
@@ -276,6 +282,9 @@ importers:
 
   packages/element:
     dependencies:
+      '@element-plus/icons-vue':
+        specifier: 'catalog:'
+        version: 2.3.1(vue@3.5.13(typescript@5.8.3))
       vue-component-type-helpers:
         specifier: 'catalog:'
         version: 2.2.6
@@ -319,6 +328,15 @@ importers:
       vue-tsc:
         specifier: 'catalog:'
         version: 2.2.0(typescript@5.8.3)
+      vxe-pc-ui:
+        specifier: 'catalog:'
+        version: 4.3.99(vue@3.5.13(typescript@5.8.3))
+      vxe-table:
+        specifier: 'catalog:'
+        version: 4.11.15(vue@3.5.13(typescript@5.8.3))
+      xe-utils:
+        specifier: 'catalog:'
+        version: 3.5.14
 
   packages/tdesign:
     devDependencies:
@@ -3547,6 +3565,9 @@ packages:
   wrap-ansi@9.0.0:
     resolution: {integrity: sha512-G8ura3S+3Z2G+mkgNRq8dqaFZAuxfsxpBB8OCTGRTCtp+l/v9nbFNmCUP1BZMts3G1142MsZfn6eeUKrr4PD1Q==}
     engines: {node: '>=18'}
+
+  xe-utils@3.5.14:
+    resolution: {integrity: sha512-Xq6mS8dWwHBQsQUEBXcZYSaBV0KnNLoVWd0vRRDI3nKpbNxfs/LSCK0W21g1edLFnXYfKqg7hh5dakr3RtYY0A==}
 
   xe-utils@3.7.2:
     resolution: {integrity: sha512-kZ/CpQFiyYCHlMxYuHxzH2wzyRqlEaKx8vFpCA0J4YIkfEVphc6uaOTuAYT5jsCnjnPjwPf/Gtsl0A6tbnCsAA==}
@@ -6980,6 +7001,8 @@ snapshots:
       ansi-styles: 6.2.1
       string-width: 7.2.0
       strip-ansi: 7.1.0
+
+  xe-utils@3.5.14: {}
 
   xe-utils@3.7.2: {}
 

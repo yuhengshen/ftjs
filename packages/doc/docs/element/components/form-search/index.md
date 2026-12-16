@@ -6,6 +6,15 @@
 
 FtEleFormSearch 组件通常通过表格列的 `search` 属性间接使用，也可以单独使用。它针对搜索场景做了布局优化，并提供筛选项的显隐、拖拽排序与缓存能力。
 
+::: tip 样式
+搜索表单的「配置」面板样式在构建产物中是独立的样式文件，单独使用 `FtEleFormSearch` 或表格组件时需引入：
+
+```ts
+import "@ftjs/element/style.css";
+```
+
+:::
+
 <script setup lang="ts">
 import FormSearch from "./demo.vue";
 </script>
@@ -32,7 +41,7 @@ import FormSearch from "./demo.vue";
 | width             | 每一项的宽度                     | `string`               | `'280px'`         |
 | gap               | 每一项的间距                     | `string`               | `'15px 20px'`     |
 | loading           | 查询按钮 loading 状态            | `boolean`              | -                 |
-| modalZIndex       | 配置弹窗的 z-index               | `number`               | -                 |
+| modalZIndex       | 配置浮层的 z-index               | `number`               | -                 |
 | internalFormProps | Element Plus Form 组件的原生属性 | `FormProps`            | -                 |
 
 ## 事件

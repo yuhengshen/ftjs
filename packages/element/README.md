@@ -5,11 +5,11 @@
 
 ---
 
-element-plus 适配器，提供 `FtEleForm`、`FtEleFormSearch`、`FtEleTable` 三个组件：
+element-plus 适配器，提供 `FtEleForm`、`FtEleFormSearch`、`FtEleVxeTable` 三个组件：
 
 - 声明式表单 / 搜索表单 / 表格配置
 - 表单校验、行内编辑校验
-- 虚拟滚动、分页、自适应高度、列配置与分组表头
+- 虚拟滚动、分页、自适应高度、列配置与分组表头（`FtEleVxeTable` 位于子入口 `@ftjs/element/vxe-table`，需引入 `@ftjs/element/style.css`）
 
 ## 文档
 

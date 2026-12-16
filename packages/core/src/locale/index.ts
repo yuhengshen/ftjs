@@ -25,6 +25,8 @@ export interface FtLocale {
     reset: string;
     /** 保存按钮文本 */
     save: string;
+    /** 取消按钮文本（可选，缺省时组件使用内置默认文案） */
+    cancel?: string;
   };
   placeholder: {
     /** 请输入{label} */
@@ -60,6 +62,7 @@ export const zhCN: FtLocale = {
     selectAll: "全选",
     reset: "重置",
     save: "保存",
+    cancel: "取消",
   },
   placeholder: {
     input: (label?: string) => (label ? `请输入${label}` : "请输入"),
@@ -90,6 +93,7 @@ export const enUS: FtLocale = {
     selectAll: "Select All",
     reset: "Reset",
     save: "Save",
+    cancel: "Cancel",
   },
   placeholder: {
     input: (label?: string) =>

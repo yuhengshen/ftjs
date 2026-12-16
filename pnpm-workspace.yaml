@@ -30,3 +30,4 @@ catalog:
   dayjs: ^1.11.13
   tdesign-icons-vue-next: ^0.3.5
   element-plus: 2.10.4
+  "@element-plus/icons-vue": ^2.3.1

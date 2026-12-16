@@ -1,5 +1,11 @@
-import type { FtBaseFormProps } from "@ftjs/core";
-import type { FormProps } from "element-plus";
+import type {
+  FtBaseFormProps,
+  GetFormData,
+  ResetToDefault,
+  SetAsDefault,
+  SetFormData,
+} from "@ftjs/core";
+import type { FormInstance, FormProps } from "element-plus";
 import type { FtEleFormColumn } from "./register";
 
 interface FtFormProps<F extends Record<string, any>>
@@ -69,9 +75,25 @@ export interface FtEleFormSearchProps<F extends Record<string, any>>
    */
   loading?: boolean;
   /**
-   * 配置弹窗的 z-index
+   * 配置浮层的 z-index
    */
   modalZIndex?: number;
+}
+
+/**
+ * 搜索表单实例
+ *
+ * `FtEleFormSearch` 通过 `defineExpose` 暴露的方法与属性。
+ */
+export interface FtEleFormSearchInstance<
+  F extends Record<string, any> = Record<string, any>,
+> {
+  formInstance: FormInstance | undefined;
+  formData: F;
+  resetToDefault: ResetToDefault;
+  getFormData: GetFormData<F>;
+  setFormData: SetFormData<F>;
+  setAsDefault: SetAsDefault<F>;
 }
 
 export { default as FtEleForm } from "./ft-ele-form.vue";

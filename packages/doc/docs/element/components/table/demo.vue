@@ -1,5 +1,6 @@
 <script setup lang="tsx">
-import { FtEleTable, FtEleTableProps } from "@ftjs/element";
+import { FtEleVxeTable, FtEleVxeTableProps } from "@ftjs/element/vxe-table";
+import "@ftjs/element/style.css";
 import { ref, useTemplateRef } from "vue";
 import { ElButton, ElButtonGroup, ElMessage, ElTag } from "element-plus";
 
@@ -17,7 +18,7 @@ interface SearchData {
   status?: number;
 }
 
-const columns: FtEleTableProps<TableData, SearchData>["columns"] = [
+const columns: FtEleVxeTableProps<TableData, SearchData>["columns"] = [
   {
     field: "name",
     title: "姓名",
@@ -26,7 +27,7 @@ const columns: FtEleTableProps<TableData, SearchData>["columns"] = [
     search: "input",
     edit: {
       type: "input",
-      rules: [{ required: true, message: "请输入姓名" }],
+      rules: [{ required: true, content: "请输入姓名" }],
     },
   },
   {
@@ -39,18 +40,17 @@ const columns: FtEleTableProps<TableData, SearchData>["columns"] = [
       type: "input-number",
       rules: [
         {
-          validator: (_rule, value, callback) => {
-            if (value != null && value > 100) {
-              callback(new Error("年龄不能大于 100"));
-              return;
+          validator: ({ cellValue }) => {
+            if (cellValue != null && cellValue > 100) {
+              return new Error("年龄不能大于 100");
             }
-            callback();
           },
         },
       ],
     },
   },
   {
+    // vxe 原生支持分组表头：有 children 的列只是表头分组
     field: "_base",
     title: "基本信息",
     children: [
@@ -119,7 +119,7 @@ const columns: FtEleTableProps<TableData, SearchData>["columns"] = [
             <ElButton type="primary" link onClick={() => handleSave(row)}>
               保存
             </ElButton>
-            <ElButton type="danger" link onClick={handleCancel}>
+            <ElButton type="danger" link onClick={() => handleCancel(row)}>
               取消
             </ElButton>
           </ElButtonGroup>
@@ -159,33 +159,44 @@ const handleSearch = () => {
 };
 
 const handleEdit = (row: TableData) => {
-  tableRef.value?.startEdit(row);
+  tableRef.value?.gridRef?.setEditRow(row);
 };
 
 const handleSave = async (row: TableData) => {
-  const saved = await tableRef.value?.saveEdit();
-  if (saved) {
-    ElMessage.success(`已保存 ${row.name}`);
-  } else {
+  const grid = tableRef.value?.gridRef;
+  if (!grid) return;
+
+  // vxe 校验通过返回 undefined，失败返回错误对象
+  const errors = await grid.validate(row);
+  if (errors) {
     ElMessage.error("请先修正校验错误");
+    return;
   }
+
+  await grid.clearEdit();
+  // 同步编辑后的值到 vxe 的原始快照，否则下一次取消会回退到最初的数据
+  await grid.reloadRow(row);
+  ElMessage.success("已保存");
 };
 
-const handleCancel = () => {
-  tableRef.value?.cancelEdit();
+const handleCancel = async (row: TableData) => {
+  const grid = tableRef.value?.gridRef;
+  if (!grid) return;
+
+  await grid.clearEdit();
+  await grid.revertData(row);
 };
 </script>
 
 <template>
-  <div style="height: 560px">
-    <FtEleTable
+  <div style="height: 560px; display: flex; flex-direction: column">
+    <FtEleVxeTable
       ref="table"
       v-model:tableData="tableData"
       :columns
       :loading
       :total
-      cache="element-table-demo"
-      column-settings
+      cache="element-vxe-table-demo"
       @search="handleSearch"
     />
   </div>

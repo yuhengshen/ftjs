@@ -377,11 +377,7 @@ defineExpose({
           >
             <span
               v-if="showPaginationTotal"
-              style="
-                margin-right: auto;
-                font-size: 12px;
-                color: var(--el-text-color-secondary);
-              "
+              style="font-size: 12px; color: var(--el-text-color-secondary)"
             >
               {{ locale.table.paginationTotal(total ?? 0) }}
             </span>

@@ -1,5 +1,13 @@
 # @ftjs/core
 
+## 2.5.0
+
+### Minor Changes
+
+- [`a89faa4`](https://github.com/yuhengshen/ftjs/commit/a89faa49316593a887ac295f1830be061702ed3c) Thanks [@yuhengshen](https://github.com/yuhengshen)! - feat(core): 语言包搜索配置新增取消文案
+
+  - `searchSettings.cancel`：列配置面板「取消」按钮文案（可选，保持自定义语言包兼容）
+
 ## 2.4.0
 
 ### Minor Changes

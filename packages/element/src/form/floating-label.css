@@ -61,16 +61,32 @@
 }
 
 /*
- * 已有值 / 聚焦 / 校验失败时标签浮到输入框左上角、骑在顶边上。
- * SelectV2、Cascader 等通过 class 而非 focus-within 标记聚焦，
- * 用 :has() 补充。
+ * 已有值 / 逻辑聚焦 / 校验失败时标签浮到输入框左上角、骑在顶边上。
+ *
+ * 光标不在控件内时控件也可能处于逻辑聚焦状态：例如日期范围选择器展开后
+ * 焦点落到弹层内的日期单元格，表单内不再满足 :focus-within。
+ * 这里用 :has(:where(...)) 补充控件自身的状态标记：
+ * - .is-focus / .is-focused：输入框、选择器、级联等标记聚焦
+ * - .el-date-editor.is-active：日期 / 时间范围选择器展开时标记触发区
+ * - input[aria-expanded="true"]：选择器、日期 / 时间选择器、级联等展开时标记触发 input
+ * - .el-autocomplete[aria-expanded="true"]：自动补全展开时标记触发元素
+ *
+ * 用 :where() 保持原规则权重，避免校验失败时的错误色被聚焦色覆盖；
+ * aria-expanded 限定到触发元素本身，避免命中非 teleport 弹层内的树节点等元素。
  */
 .ft-ele-form--floating
   .el-form-item:is(
     .is-filled,
     :focus-within,
-    :has(.is-focus),
-    :has(.is-focused),
+    :has(
+      :where(
+        .is-focus,
+        .is-focused,
+        .el-date-editor.is-active,
+        input[aria-expanded="true"],
+        .el-autocomplete[aria-expanded="true"]
+      )
+    ),
     .is-error
   )
   .el-form-item__label {
@@ -111,11 +127,22 @@
   opacity: 0;
 }
 
-.ft-ele-form--floating .el-form-item.is-filled .ft-ele-floating-notch,
-.ft-ele-form--floating .el-form-item:focus-within .ft-ele-floating-notch,
-.ft-ele-form--floating .el-form-item:has(.is-focus) .ft-ele-floating-notch,
-.ft-ele-form--floating .el-form-item:has(.is-focused) .ft-ele-floating-notch,
-.ft-ele-form--floating .el-form-item.is-error .ft-ele-floating-notch {
+.ft-ele-form--floating
+  .el-form-item:is(
+    .is-filled,
+    :focus-within,
+    :has(
+      :where(
+        .is-focus,
+        .is-focused,
+        .el-date-editor.is-active,
+        input[aria-expanded="true"],
+        .el-autocomplete[aria-expanded="true"]
+      )
+    ),
+    .is-error
+  )
+  .ft-ele-floating-notch {
   opacity: 1;
 }
 
@@ -124,7 +151,18 @@
 }
 
 .ft-ele-form--floating
-  .el-form-item:is(:focus-within, :has(.is-focus), :has(.is-focused))
+  .el-form-item:is(
+    :focus-within,
+    :has(
+      :where(
+        .is-focus,
+        .is-focused,
+        .el-date-editor.is-active,
+        input[aria-expanded="true"],
+        .el-autocomplete[aria-expanded="true"]
+      )
+    )
+  )
   .el-form-item__label {
   color: var(--el-color-primary);
 }
@@ -183,7 +221,20 @@
  * 聚焦后 label 上移，此时允许显示自定义 placeholder
  */
 .ft-ele-form--floating
-  .el-form-item:has(> .el-form-item__label):not(:focus-within)
+  .el-form-item:has(> .el-form-item__label):not(
+    :is(
+      :focus-within,
+      :has(
+        :where(
+          .is-focus,
+          .is-focused,
+          .el-date-editor.is-active,
+          input[aria-expanded="true"],
+          .el-autocomplete[aria-expanded="true"]
+        )
+      )
+    )
+  )
   .el-form-item__content
   :is(
     .el-input__inner,
@@ -196,7 +247,20 @@
 }
 
 .ft-ele-form--floating
-  .el-form-item:has(> .el-form-item__label):not(:focus-within)
+  .el-form-item:has(> .el-form-item__label):not(
+    :is(
+      :focus-within,
+      :has(
+        :where(
+          .is-focus,
+          .is-focused,
+          .el-date-editor.is-active,
+          input[aria-expanded="true"],
+          .el-autocomplete[aria-expanded="true"]
+        )
+      )
+    )
+  )
   .el-form-item__content
   .el-select__placeholder.is-transparent {
   display: none;
@@ -204,7 +268,20 @@
 
 /* 范围选择器空值且未聚焦时隐藏中间的 "-"，避免与标签挤在一起 */
 .ft-ele-form--floating
-  .el-form-item:has(> .el-form-item__label):not(.is-filled):not(:focus-within)
+  .el-form-item:has(> .el-form-item__label):not(.is-filled):not(
+    :is(
+      :focus-within,
+      :has(
+        :where(
+          .is-focus,
+          .is-focused,
+          .el-date-editor.is-active,
+          input[aria-expanded="true"],
+          .el-autocomplete[aria-expanded="true"]
+        )
+      )
+    )
+  )
   .el-form-item__content
   .el-range-separator {
   visibility: hidden;
@@ -212,7 +289,20 @@
 
 /* 选择器清空按钮在空值时隐藏，避免与标签重叠 */
 .ft-ele-form--floating
-  .el-form-item:has(> .el-form-item__label):not(.is-filled):not(:focus-within)
+  .el-form-item:has(> .el-form-item__label):not(.is-filled):not(
+    :is(
+      :focus-within,
+      :has(
+        :where(
+          .is-focus,
+          .is-focused,
+          .el-date-editor.is-active,
+          input[aria-expanded="true"],
+          .el-autocomplete[aria-expanded="true"]
+        )
+      )
+    )
+  )
   .el-form-item__content
   .el-select__clear {
   display: none;

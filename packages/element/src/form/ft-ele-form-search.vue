@@ -36,12 +36,19 @@ const {
   isPending,
 } = useForm<FtEleFormSearchProps<F>>(props);
 
-const { formRef, formProps, isFloating, handleSubmit, handleReset } =
-  useEleForm(props, {
-    getFormData,
-    resetToDefault,
-    isPending,
-  });
+const {
+  formRef,
+  formProps,
+  isFloating,
+  validate,
+  submit,
+  handleSubmit,
+  handleReset,
+} = useEleForm(props, {
+  getFormData,
+  resetToDefault,
+  isPending,
+});
 
 /**
  * 每一项的宽度
@@ -84,6 +91,8 @@ defineExpose({
   setFormData,
   setAsDefault,
   isPending,
+  validate,
+  submit,
 });
 </script>
 

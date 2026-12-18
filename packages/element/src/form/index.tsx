@@ -1,5 +1,6 @@
 import type {
   FtBaseFormProps,
+  FtFormValidateResult,
   GetFormData,
   ResetToDefault,
   SetAsDefault,
@@ -107,6 +108,10 @@ export interface FtEleFormInstance<
   setAsDefault: SetAsDefault<F>;
   /** 表单是否存在进行中的异步任务（如文件上传） */
   isPending: boolean;
+  /** 校验表单：返回 valid / invalid / pending（pending 时已提示） */
+  validate: () => Promise<FtFormValidateResult>;
+  /** 校验通过后执行 onSubmit */
+  submit: () => Promise<void>;
 }
 
 export interface FtEleFormSearchInstance<
@@ -120,6 +125,10 @@ export interface FtEleFormSearchInstance<
   setAsDefault: SetAsDefault<F>;
   /** 表单是否存在进行中的异步任务（如文件上传） */
   isPending: boolean;
+  /** 校验表单：返回 valid / invalid / pending（pending 时已提示） */
+  validate: () => Promise<FtFormValidateResult>;
+  /** 校验通过后执行 onSubmit */
+  submit: () => Promise<void>;
 }
 
 export { default as FtEleForm } from "./ft-ele-form.vue";

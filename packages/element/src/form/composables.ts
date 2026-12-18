@@ -1,4 +1,11 @@
-import { get, getField, set, useFormInject, useLocale } from "@ftjs/core";
+import {
+  get,
+  getField,
+  set,
+  useFormInject,
+  useLocale,
+  type FtFormValidateResult,
+} from "@ftjs/core";
 import {
   computed,
   ref,
@@ -183,17 +190,32 @@ export const useEleForm = <F extends Record<string, any>>(
     return true;
   };
 
-  const handleSubmit = async () => {
-    if (blockIfPending()) return;
-    if (!formRef.value) return;
+  /**
+   * 校验表单并返回结果：
+   * - pending：存在进行中的异步任务（如上传），已提示并拦截
+   * - invalid：字段校验失败
+   * - valid：校验通过（未挂载表单实例时也视为通过）
+   */
+  const validate = async (): Promise<FtFormValidateResult> => {
+    if (blockIfPending()) return "pending";
+    if (!formRef.value) return "valid";
     try {
       await formRef.value.validate();
     } catch {
-      return;
+      return "invalid";
     }
-    if (blockIfPending()) return;
+    if (blockIfPending()) return "pending";
+    return "valid";
+  };
+
+  /** 校验通过后执行 onSubmit；pending / invalid 时静默返回 */
+  const submit = async () => {
+    const result = await validate();
+    if (result !== "valid" || !formRef.value) return;
     await props.onSubmit?.(api.getFormData());
   };
+
+  const handleSubmit = submit;
 
   const handleReset = async () => {
     await api.resetToDefault();
@@ -205,6 +227,8 @@ export const useEleForm = <F extends Record<string, any>>(
     rules,
     formProps,
     isFloating,
+    validate,
+    submit,
     handleSubmit,
     handleReset,
   };

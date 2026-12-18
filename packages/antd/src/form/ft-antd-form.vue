@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="F extends Record<string, any>">
-import { useForm, useLocale } from "@ftjs/core";
+import { useForm, useLocale, type FtFormValidateResult } from "@ftjs/core";
 import { FtAntdFormProps, useRules } from "./index";
+import type { ValidateErrorEntity } from "ant-design-vue/es/form/interface";
 import {
   FormInstance,
   FormProps,
@@ -58,6 +59,55 @@ const handleSubmitCapture = (event: Event) => {
   event.stopImmediatePropagation();
 };
 
+/**
+ * 校验表单并返回结果：
+ * - pending：存在进行中的异步任务（如上传），已提示并拦截
+ * - invalid：字段校验失败
+ * - valid：校验通过（未挂载表单实例时也视为通过）
+ */
+const validate = async (): Promise<FtFormValidateResult> => {
+  if (blockIfPending()) return "pending";
+  if (!formRef.value) return "valid";
+  try {
+    await formRef.value.validate();
+  } catch {
+    return "invalid";
+  }
+  if (blockIfPending()) return "pending";
+  return "valid";
+};
+
+/**
+ * 与内置提交按钮保持同一路径：
+ * 触发 onSubmit 回调 → 校验字段 → 通过时 onFinish / 失败时 onFinishFailed + scrollToFirstError。
+ * 默认 onFinish 会调用 ftjs 的 onSubmit(getFormData())；internalFormProps 可覆盖各回调。
+ */
+const submit = async () => {
+  if (blockIfPending()) return;
+  const form = formRef.value;
+  if (!form) return;
+  const merged = formProps.value;
+  const submitEvent = new Event("submit", { bubbles: true, cancelable: true });
+  merged.onSubmit?.(submitEvent);
+  let values: Record<string, unknown>;
+  try {
+    values = await form.validate();
+  } catch (errorInfo) {
+    const info = errorInfo as ValidateErrorEntity;
+    await merged.onFinishFailed?.(info);
+    if (merged.scrollToFirstError && info?.errorFields?.length) {
+      const options =
+        typeof merged.scrollToFirstError === "object"
+          ? merged.scrollToFirstError
+          : {};
+      form.scrollToField(info.errorFields[0].name, options);
+    }
+    return;
+  }
+  if (blockIfPending()) return;
+  await merged.onFinish?.(values);
+};
+
 const formProps = computed<FormProps>(() => {
   return {
     layout: "horizontal",
@@ -65,7 +115,7 @@ const formProps = computed<FormProps>(() => {
     onFinish: async () => {
       if (blockIfPending()) return;
       const formData = getFormData();
-      props.onSubmit?.(formData);
+      await props.onSubmit?.(formData);
     },
     labelCol: {
       style: {
@@ -86,6 +136,8 @@ defineExpose({
   setFormData,
   setAsDefault,
   isPending,
+  validate,
+  submit,
 });
 </script>
 

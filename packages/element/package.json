@@ -54,7 +54,7 @@
   "peerDependencies": {
     "@element-plus/icons-vue": ">=2.3.1",
     "vue": ">=3.3.0",
-    "@ftjs/core": "^2.1.0",
+    "@ftjs/core": "^2.7.0",
     "dayjs": ">=1.0.0",
     "element-plus": ">=2.10.2",
     "vxe-pc-ui": ">=4.3.0",

@@ -20,7 +20,7 @@
     "prepare": "husky",
     "format": "prettier --write .",
     "lint": "eslint --fix .",
-    "test": "pnpm --filter @ftjs/core test && pnpm --filter @ftjs/element test"
+    "test": "pnpm --filter @ftjs/core test && pnpm --filter @ftjs/element test && pnpm --filter @ftjs/antd test && pnpm --filter @ftjs/tdesign test"
   },
   "keywords": [],
   "author": "",

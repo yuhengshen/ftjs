@@ -188,6 +188,60 @@ describe("FtEleForm", () => {
     expect(vm.getFormData()).toEqual({ name: "默认值" });
   });
 
+  it("暴露 validate 返回 valid/invalid/pending，submit 仅在 valid 时触发 onSubmit", async () => {
+    const onSubmit = vi.fn();
+    let startPending: (() => () => void) | undefined;
+    const PendingChild = defineComponent({
+      setup() {
+        const pending = useFormPending();
+        startPending = pending.beginPending;
+        return () => null;
+      },
+    });
+    const warningSpy = vi
+      .spyOn(ElMessage, "warning")
+      .mockImplementation(() => ({ close: () => {} }) as any);
+
+    const columns: FtEleFormProps<FormData>["columns"] = [
+      {
+        field: "name",
+        title: "姓名",
+        type: "input",
+        rules: [{ required: true, message: "请输入姓名" }],
+      },
+    ];
+
+    const wrapper = mount(FtEleForm, {
+      props: { columns, formData: {}, onSubmit, hideFooter: true },
+      slots: { footer: () => h(PendingChild) },
+    });
+    await flush();
+    const vm = wrapper.vm as any;
+
+    // 必填为空 → invalid，且 submit 不触发
+    expect(await vm.validate()).toBe("invalid");
+    await vm.submit();
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    // 填写后校验通过，但存在 pending 任务 → pending，submit 不触发
+    await wrapper.find("input").setValue("张三");
+    const endPending = startPending!();
+    expect(await vm.validate()).toBe("pending");
+    await vm.submit();
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(warningSpy).toHaveBeenCalledWith(
+      "有操作正在进行，请等待完成后再提交",
+    );
+
+    // 结束 pending → valid，submit 触发 onSubmit
+    endPending();
+    expect(await vm.validate()).toBe("valid");
+    await vm.submit();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit.mock.calls[0][0]).toEqual({ name: "张三" });
+    warningSpy.mockRestore();
+  });
+
   it("回车提交走组件提交逻辑，且不刷新页面", async () => {
     const onSubmit = vi.fn();
     const columns: FtEleFormProps<FormData>["columns"] = [

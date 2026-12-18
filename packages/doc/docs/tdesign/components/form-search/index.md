@@ -32,4 +32,16 @@ import Form from "./demo.vue";
 
 ## 组件属性
 
+## 方法
+
+| 方法名         | 说明                                                                   | 参数         | 返回值                          |
+| -------------- | ---------------------------------------------------------------------- | ------------ | ------------------------------- |
+| getFormData    | 获取表单数据                                                           | -            | `T`                             |
+| resetToDefault | 重置表单到默认值                                                       | -            | `Promise<void>`                 |
+| setFormData    | 直接替换当前表单值                                                     | `Partial<T>` | `Promise<void>`                 |
+| setAsDefault   | 将当前值设为默认值                                                     | `[FormData]` | `void`                          |
+| isPending      | 是否存在进行中的异步任务（如上传）                                     | -            | `boolean`                       |
+| validate       | 校验表单，返回 `'valid' \| 'invalid' \| 'pending'`；pending 时自动提示 | -            | `Promise<FtFormValidateResult>` |
+| submit         | 校验通过后执行 `onSubmit`（与内置提交按钮一致）                        | -            | `Promise<void>`                 |
+
 <!--@include: ../shared/form-types.md-->

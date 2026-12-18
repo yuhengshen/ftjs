@@ -1,5 +1,10 @@
 <script setup lang="ts" generic="F extends Record<string, any>">
-import { getField, useForm, useLocale } from "@ftjs/core";
+import {
+  getField,
+  useForm,
+  useLocale,
+  type FtFormValidateResult,
+} from "@ftjs/core";
 import { FtTdFormSearchProps } from "./index";
 import {
   FormProps,
@@ -96,6 +101,73 @@ const handleSubmitCapture = (event: Event) => {
   event.stopImmediatePropagation();
 };
 
+/**
+ * 校验表单并返回结果：
+ * - pending：存在进行中的异步任务（如上传），已提示并拦截
+ * - invalid：字段校验失败
+ * - valid：校验通过（未挂载表单实例时也视为通过）
+ */
+const validate = async (): Promise<FtFormValidateResult> => {
+  if (blockIfPending()) return "pending";
+  const instance = formRef.value as unknown as
+    | { validate?: () => Promise<boolean | Record<string, unknown>> }
+    | undefined;
+  if (!instance?.validate) return "valid";
+  try {
+    const result = await instance.validate();
+    if (result !== true) return "invalid";
+  } catch {
+    return "invalid";
+  }
+  if (blockIfPending()) return "pending";
+  return "valid";
+};
+
+const extractFirstError = (result: unknown): string => {
+  if (!result || typeof result !== "object") return "";
+  const [firstKey] = Object.keys(result);
+  if (!firstKey) return "";
+  const resArr = (result as Record<string, unknown>)[firstKey];
+  if (!Array.isArray(resArr)) return "";
+  const firstError = resArr.find(
+    item =>
+      item &&
+      typeof item === "object" &&
+      (item as { result?: boolean }).result === false,
+  );
+  return firstError
+    ? String((firstError as { message?: unknown }).message ?? "")
+    : "";
+};
+
+/**
+ * 与内置提交按钮保持同一路径：
+ * 使用 TDesign validate 结果生成 onSubmit context（含 firstError）；
+ * internalFormProps.onSubmit 可覆盖默认的 ftjs onSubmit(getFormData()) 处理。
+ */
+const submit = async () => {
+  if (blockIfPending()) return;
+  const instance = formRef.value as unknown as
+    | { validate?: () => Promise<boolean | Record<string, unknown>> }
+    | undefined;
+  if (!instance?.validate) return;
+  let result: boolean | Record<string, unknown>;
+  try {
+    result = await instance.validate();
+  } catch {
+    return;
+  }
+  if (blockIfPending()) return;
+  await formProps.value.onSubmit?.({
+    validateResult: result,
+    firstError: extractFirstError(result),
+    e:
+      typeof Event !== "undefined"
+        ? new Event("submit", { bubbles: true, cancelable: true })
+        : undefined,
+  } as never);
+};
+
 onMounted(() => {
   const instance = formRef.value as unknown as { $el?: Element } | undefined;
   const el = instance?.$el;
@@ -116,9 +188,9 @@ const formProps = computed<FormProps>(() => {
     data: form.value,
     onSubmit: async context => {
       if (blockIfPending()) return;
-      if (context.firstError) return;
+      if (context.validateResult !== true) return;
       const formData = getFormData();
-      props.onSubmit?.(formData);
+      await props.onSubmit?.(formData);
     },
   };
 });
@@ -220,6 +292,8 @@ defineExpose({
   setFormData,
   setAsDefault,
   isPending,
+  validate,
+  submit,
 });
 </script>
 

@@ -8,6 +8,7 @@
   "scripts": {
     "build": "vite build",
     "minify": "pnpm dlx esbuild ./dist/index.js --minify --outfile=./dist/index.min.js",
+    "test": "vitest run",
     "prepublishOnly": "pnpm build"
   },
   "exports": {
@@ -35,12 +36,15 @@
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plugin-dts": "catalog:",
+    "vitest": "catalog:",
+    "@vue/test-utils": "catalog:",
+    "happy-dom": "catalog:",
     "vue-tsc": "catalog:"
   },
   "peerDependencies": {
     "@ant-design/icons-vue": ">=7.0.0",
     "vue": ">=3.3.0",
-    "@ftjs/core": "^2.0.2",
+    "@ftjs/core": "^2.7.0",
     "ant-design-vue": ">=4.0.0",
     "dayjs": ">=1.0.0",
     "vxe-table": ">=4.0.0"

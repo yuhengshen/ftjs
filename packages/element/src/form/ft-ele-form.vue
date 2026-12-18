@@ -24,12 +24,19 @@ const {
   isPending,
 } = useForm<FtEleFormProps<F>>(props);
 
-const { formRef, formProps, isFloating, handleSubmit, handleReset } =
-  useEleForm(props, {
-    getFormData,
-    resetToDefault,
-    isPending,
-  });
+const {
+  formRef,
+  formProps,
+  isFloating,
+  validate,
+  submit,
+  handleSubmit,
+  handleReset,
+} = useEleForm(props, {
+  getFormData,
+  resetToDefault,
+  isPending,
+});
 
 defineExpose({
   formInstance: formRef,
@@ -38,6 +45,8 @@ defineExpose({
   setFormData,
   setAsDefault,
   isPending,
+  validate,
+  submit,
 });
 </script>
 

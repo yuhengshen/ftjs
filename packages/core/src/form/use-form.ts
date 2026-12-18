@@ -65,6 +65,9 @@ export const useFormInject = <
   return inject<FormInject<F> | undefined>(provideFormKey, undefined);
 };
 
+/** 表单校验/提交结果：有效、校验失败或存在进行中的异步任务 */
+export type FtFormValidateResult = "valid" | "invalid" | "pending";
+
 export interface FormPendingController {
   /** 表单是否有进行中的异步任务 */
   isPending: ComputedRef<boolean>;
@@ -81,7 +84,7 @@ const noopEnd = () => {};
  * 在表单内的任意组件中登记异步任务（如文件上传）。
  *
  * 任务进行期间，`FtEleForm` / `FtEleFormSearch` 会阻止提交并提示；
- * 也可以通过 `FtEleForm` 暴露的 `isPending` 在业务提交逻辑中自行判断。
+ * 也可以通过表单组件暴露的 `validate` / `isPending` 在业务提交逻辑中自行判断。
  *
  * 不在 ftjs 表单内调用时返回空实现，便于组件复用。
  */

@@ -155,12 +155,18 @@ importers:
       '@vitejs/plugin-vue-jsx':
         specifier: 'catalog:'
         version: 4.1.1(vite@6.2.0(@types/node@22.13.8)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0))(vue@3.5.13(typescript@5.8.3))
+      '@vue/test-utils':
+        specifier: 'catalog:'
+        version: 2.4.6
       ant-design-vue:
         specifier: 'catalog:'
         version: 4.2.6(vue@3.5.13(typescript@5.8.3))
       dayjs:
         specifier: 'catalog:'
         version: 1.11.13
+      happy-dom:
+        specifier: 'catalog:'
+        version: 17.1.8
       typescript:
         specifier: 'catalog:'
         version: 5.8.3
@@ -170,6 +176,9 @@ importers:
       vite-plugin-dts:
         specifier: 'catalog:'
         version: 4.5.1(@types/node@22.13.8)(rollup@4.34.9)(typescript@5.8.3)(vite@6.2.0(@types/node@22.13.8)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0))
+      vitest:
+        specifier: 'catalog:'
+        version: 3.0.7(@types/node@22.13.8)(@vitest/ui@3.0.7)(happy-dom@17.1.8)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0)
       vue:
         specifier: 'catalog:'
         version: 3.5.13(typescript@5.8.3)
@@ -352,9 +361,15 @@ importers:
       '@vitejs/plugin-vue-jsx':
         specifier: 'catalog:'
         version: 4.1.1(vite@6.2.0(@types/node@22.13.8)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0))(vue@3.5.13(typescript@5.8.3))
+      '@vue/test-utils':
+        specifier: 'catalog:'
+        version: 2.4.6
       dayjs:
         specifier: 'catalog:'
         version: 1.11.13
+      happy-dom:
+        specifier: 'catalog:'
+        version: 17.1.8
       tdesign-icons-vue-next:
         specifier: 'catalog:'
         version: 0.3.5(vue@3.5.13(typescript@5.8.3))
@@ -370,6 +385,9 @@ importers:
       vite-plugin-dts:
         specifier: 'catalog:'
         version: 4.5.1(@types/node@22.13.8)(rollup@4.34.9)(typescript@5.8.3)(vite@6.2.0(@types/node@22.13.8)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0))
+      vitest:
+        specifier: 'catalog:'
+        version: 3.0.7(@types/node@22.13.8)(@vitest/ui@3.0.7)(happy-dom@17.1.8)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0)
       vue:
         specifier: 'catalog:'
         version: 3.5.13(typescript@5.8.3)

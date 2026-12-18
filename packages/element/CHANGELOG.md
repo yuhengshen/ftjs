@@ -1,5 +1,15 @@
 # @ftjs/element
 
+## 3.4.1
+
+### Patch Changes
+
+- [`f89aedb`](https://github.com/yuhengshen/ftjs/commit/f89aedba59ff78712ae63890aefd9d8537d3ab41) Thanks [@yuhengshen](https://github.com/yuhengshen)! - fix(element): 修复 FtEleVxeTable 搜索组件实例未绑定导致 getSearchInfo/setFormData 失效
+
+  - 模板中 `FtEleFormSearch` 的 ref 与 setup 变量名不一致（`ref="search"` vs `searchRef`），导致内部 `searchRef` 始终为 `null`
+  - `getSearchInfo()` 之前固定返回 `{}`，现在能读取搜索表单当前值；`setFormData()` 也能正常写入
+  - 补充回归测试：输入搜索条件与 `setFormData` 后可通过 `getSearchInfo()` 读到最新表单值
+
 ## 3.4.0
 
 ### Minor Changes

@@ -339,7 +339,7 @@ defineExpose({
   <div :style="containerStyle">
     <template v-if="formColumns.length > 0">
       <FtEleFormSearch
-        ref="search"
+        ref="searchRef"
         :cache="cache"
         :loading="loading"
         :columns="formColumns"

@@ -253,6 +253,17 @@ describe("FtEleVxeTable", () => {
     const vm = wrapper.vm as any;
     expect(vm.getSearchInfo()).toEqual({ name: undefined, age: undefined });
 
+    // 输入搜索条件后实例应能读到最新表单值（回归：模板 ref 名需与 setup 变量名一致）
+    const input = wrapper.find("input");
+    await input.setValue("张三");
+    await flush();
+    expect(vm.getSearchInfo()).toEqual({ name: "张三", age: undefined });
+
+    // setFormData 同样依赖 searchRef 实例
+    await vm.setFormData({ name: "李四", age: 30 });
+    await flush();
+    expect(vm.getSearchInfo()).toEqual({ name: "李四", age: 30 });
+
     onSearch.mockClear();
     await vm.refresh();
     expect(onSearch).toHaveBeenCalledWith({ trigger: "refresh" });

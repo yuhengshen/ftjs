@@ -1,12 +1,14 @@
-import { get, getField, set, useFormInject } from "@ftjs/core";
+import { get, getField, set, useFormInject, useLocale } from "@ftjs/core";
 import {
   computed,
   ref,
   toValue,
+  type ComputedRef,
   type MaybeRefOrGetter,
   type Ref,
   type VNodeChild,
 } from "vue";
+import { ElMessage } from "element-plus";
 import type {
   FormInstance,
   FormItemRule,
@@ -131,6 +133,8 @@ export interface UseEleFormProps<F extends Record<string, any>> {
 export interface UseEleFormApi<F extends Record<string, any>> {
   getFormData: () => F;
   resetToDefault: () => Promise<void> | void;
+  /** 表单是否存在进行中的异步任务（如文件上传） */
+  isPending?: ComputedRef<boolean>;
 }
 
 /**
@@ -147,6 +151,7 @@ export const useEleForm = <F extends Record<string, any>>(
   api: UseEleFormApi<F>,
 ) => {
   const formRef = ref<FormInstance>();
+  const locale = useLocale();
 
   const { rules } = useRules(props);
 
@@ -166,13 +171,27 @@ export const useEleForm = <F extends Record<string, any>>(
     };
   });
 
+  /**
+   * 表单存在进行中的异步任务（如上传）时提示并拦截提交。
+   * 校验前、校验通过后各检查一次，覆盖校验期间才开始的任务。
+   */
+  const blockIfPending = () => {
+    if (!api.isPending?.value) return false;
+    ElMessage.warning(
+      locale.value.form.pending ?? "有操作正在进行，请等待完成后再提交",
+    );
+    return true;
+  };
+
   const handleSubmit = async () => {
+    if (blockIfPending()) return;
     if (!formRef.value) return;
     try {
       await formRef.value.validate();
     } catch {
       return;
     }
+    if (blockIfPending()) return;
     await props.onSubmit?.(api.getFormData());
   };
 

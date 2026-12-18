@@ -13,6 +13,8 @@ export interface FtLocale {
     search: string;
     /** 配置按钮文本 */
     settings: string;
+    /** 表单存在进行中的异步任务时的提交拦截提示（可选，缺省时组件使用内置默认文案） */
+    pending?: string;
   };
   searchSettings: {
     /** 配置筛选项标题 */
@@ -55,6 +57,7 @@ export const zhCN: FtLocale = {
     reset: "重置",
     search: "查询",
     settings: "配置",
+    pending: "有操作正在进行，请等待完成后再提交",
   },
   searchSettings: {
     title: "配置筛选项",
@@ -86,6 +89,7 @@ export const enUS: FtLocale = {
     reset: "Reset",
     search: "Search",
     settings: "Settings",
+    pending: "Operation in progress, please wait and try again",
   },
   searchSettings: {
     title: "Configure Filters",

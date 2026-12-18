@@ -97,6 +97,18 @@ export interface FtEleFormSearchProps<F extends Record<string, any>>
  *
  * `FtEleFormSearch` 通过 `defineExpose` 暴露的方法与属性。
  */
+export interface FtEleFormInstance<
+  F extends Record<string, any> = Record<string, any>,
+> {
+  formInstance: FormInstance | undefined;
+  resetToDefault: ResetToDefault;
+  getFormData: GetFormData<F>;
+  setFormData: SetFormData<F>;
+  setAsDefault: SetAsDefault<F>;
+  /** 表单是否存在进行中的异步任务（如文件上传） */
+  isPending: boolean;
+}
+
 export interface FtEleFormSearchInstance<
   F extends Record<string, any> = Record<string, any>,
 > {
@@ -106,6 +118,8 @@ export interface FtEleFormSearchInstance<
   getFormData: GetFormData<F>;
   setFormData: SetFormData<F>;
   setAsDefault: SetAsDefault<F>;
+  /** 表单是否存在进行中的异步任务（如文件上传） */
+  isPending: boolean;
 }
 
 export { default as FtEleForm } from "./ft-ele-form.vue";

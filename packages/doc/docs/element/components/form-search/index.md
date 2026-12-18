@@ -49,10 +49,13 @@ import FormSearch from "./demo.vue";
 
 ## 方法
 
-| 方法名         | 说明                  | 参数         | 返回值          |
-| -------------- | --------------------- | ------------ | --------------- |
-| getFormData    | 获取表单数据          | -            | `T`             |
-| resetToDefault | 重置表单到默认值      | -            | `Promise<void>` |
-| setFormData    | 直接替换当前表单值    | `Partial<T>` | `Promise<void>` |
-| setAsDefault   | 将当前值设为默认值    | `[FormData]` | `void`          |
-| formInstance   | Element Plus 表单实例 | -            | `FormInstance`  |
+| 方法名         | 说明                     | 参数         | 返回值          |
+| -------------- | ------------------------ | ------------ | --------------- |
+| getFormData    | 获取表单数据             | -            | `T`             |
+| resetToDefault | 重置表单到默认值         | -            | `Promise<void>` |
+| setFormData    | 直接替换当前表单值       | `Partial<T>` | `Promise<void>` |
+| setAsDefault   | 将当前值设为默认值       | `[FormData]` | `void`          |
+| formInstance   | Element Plus 表单实例    | -            | `FormInstance`  |
+| isPending      | 是否存在进行中的异步任务 | -            | `boolean`       |
+
+> 存在通过 `useFormPending()` 登记的进行中任务（如上传）时，点击查询会被阻止并提示。

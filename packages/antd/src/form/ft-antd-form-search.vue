@@ -11,6 +11,7 @@ import {
   FormItem,
   Badge,
   Form,
+  message,
 } from "ant-design-vue";
 import { computed, ref, toValue, useId } from "vue";
 import FormContent from "./form-content.vue";
@@ -36,11 +37,26 @@ const {
   resetColumnsSort,
   setAsDefault,
   setFormData,
+  isPending,
 } = useForm<FtAntdFormSearchProps<F>>(props);
 
 const { rules } = useRules(props);
 
 const formRef = ref<FormInstance>();
+
+const blockIfPending = () => {
+  if (!isPending?.value) return false;
+  message.warning(
+    locale.value.form.pending ?? "有操作正在进行，请等待完成后再提交",
+  );
+  return true;
+};
+
+const handleSubmitCapture = (event: Event) => {
+  if (!blockIfPending()) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+};
 
 const formProps = computed<FormProps>(() => {
   return {
@@ -59,6 +75,7 @@ const formProps = computed<FormProps>(() => {
     ...props.internalFormProps,
     model: form.value,
     onFinish: async () => {
+      if (blockIfPending()) return;
       const formData = getFormData();
       props.onSubmit?.(formData);
     },
@@ -164,6 +181,7 @@ defineExpose({
   getFormData,
   setFormData,
   setAsDefault,
+  isPending,
 });
 </script>
 
@@ -225,6 +243,7 @@ defineExpose({
     :name="id"
     style="gap: 10px"
     v-bind="{ ...$attrs, ...formProps }"
+    @submit.capture="handleSubmitCapture"
   >
     <FormContent :columns="visibleColumns" :is-view="isView" />
 

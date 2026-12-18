@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
-import { nextTick } from "vue";
+import { defineComponent, h, nextTick } from "vue";
+import { useFormPending } from "@ftjs/core";
+import { ElMessage } from "element-plus";
 import FtEleForm from "./ft-ele-form.vue";
 import type { FtEleFormProps } from "./index";
 
@@ -377,6 +379,136 @@ describe("FtEleForm", () => {
     await flush();
 
     expect(wrapper.find(".ft-ele-floating-notch").exists()).toBe(false);
+  });
+
+  it("存在进行中的异步任务时阻止提交并提示", async () => {
+    const onSubmit = vi.fn();
+    let endPending: (() => void) | undefined;
+    const PendingChild = defineComponent({
+      setup() {
+        const pending = useFormPending();
+        endPending = pending.beginPending();
+        return () => null;
+      },
+    });
+    const warningSpy = vi
+      .spyOn(ElMessage, "warning")
+      .mockImplementation(() => ({ close: () => {} }) as any);
+
+    const columns: FtEleFormProps<FormData>["columns"] = [
+      { field: "name", title: "姓名", type: "input", defaultValue: "张三" },
+    ];
+
+    const wrapper = mount(FtEleForm, {
+      props: { columns, formData: {}, onSubmit },
+      slots: { footer: () => h(PendingChild) },
+    });
+    await flush();
+
+    expect((wrapper.vm as any).isPending).toBe(true);
+    await wrapper.find("form").trigger("submit");
+    await flush();
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(warningSpy).toHaveBeenCalledWith(
+      "有操作正在进行，请等待完成后再提交",
+    );
+
+    endPending?.();
+    await flush();
+    expect((wrapper.vm as any).isPending).toBe(false);
+
+    await wrapper.find("form").trigger("submit");
+    await flush();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    warningSpy.mockRestore();
+  });
+
+  it("校验期间开始异步任务时仍阻止提交", async () => {
+    const onSubmit = vi.fn();
+    let startPending: (() => () => void) | undefined;
+    const resolveValidations: Array<() => void> = [];
+    const PendingChild = defineComponent({
+      setup() {
+        const pending = useFormPending();
+        startPending = pending.beginPending;
+        return () => null;
+      },
+    });
+    const warningSpy = vi
+      .spyOn(ElMessage, "warning")
+      .mockImplementation(() => ({ close: () => {} }) as any);
+
+    const columns: FtEleFormProps<FormData>["columns"] = [
+      {
+        field: "name",
+        title: "姓名",
+        type: "input",
+        defaultValue: "张三",
+        rules: [
+          {
+            asyncValidator: () =>
+              new Promise<void>(resolve => {
+                resolveValidations.push(resolve);
+              }),
+          },
+        ],
+      },
+    ];
+
+    const wrapper = mount(FtEleForm, {
+      props: { columns, formData: {}, onSubmit },
+      slots: { footer: () => h(PendingChild) },
+    });
+    await flush();
+
+    // 触发校验（异步校验尚未结束）
+    await wrapper.find("form").trigger("submit");
+    await flush();
+    expect(resolveValidations).toHaveLength(1);
+
+    // 校验期间开始上传任务
+    const endPending = startPending!();
+    resolveValidations.shift()?.();
+    await flushValidate();
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(warningSpy).toHaveBeenCalledWith(
+      "有操作正在进行，请等待完成后再提交",
+    );
+
+    // 任务结束后可正常提交
+    endPending();
+    await wrapper.find("form").trigger("submit");
+    await flush();
+    expect(resolveValidations).toHaveLength(1);
+    resolveValidations.shift()?.();
+    await flushValidate();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    warningSpy.mockRestore();
+  });
+
+  it("useFormPending 在表单外调用不产生 inject 警告", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const Outside = defineComponent({
+      setup() {
+        const pending = useFormPending();
+        expect(pending.isPending.value).toBe(false);
+        const end = pending.beginPending();
+        expect(pending.isPending.value).toBe(false);
+        end();
+        return () => h("div");
+      },
+    });
+
+    mount(Outside);
+    await flush();
+
+    expect(
+      warnSpy.mock.calls.some(args =>
+        args.some(arg => String(arg).includes("injection")),
+      ),
+    ).toBe(false);
+    warnSpy.mockRestore();
   });
 
   it("查看态不启用浮动标签布局", async () => {

@@ -7,6 +7,7 @@ import {
   Form,
   FormItem,
   Button,
+  message,
 } from "ant-design-vue";
 import { computed, ref, useId } from "vue";
 import FormContent from "./form-content.vue";
@@ -27,6 +28,7 @@ const {
   resetToDefault,
   setAsDefault,
   setFormData,
+  isPending,
 } = useForm<FtAntdFormProps<F>>(props);
 
 // 获取表单值
@@ -34,11 +36,34 @@ const { rules } = useRules(props);
 
 const formRef = ref<FormInstance>();
 
+/**
+ * 存在进行中的异步任务时提示并返回 true。
+ * 兼容旧版 @ftjs/core（未返回 isPending）：缺失时视为没有进行中任务。
+ */
+const blockIfPending = () => {
+  if (!isPending?.value) return false;
+  message.warning(
+    locale.value.form.pending ?? "有操作正在进行，请等待完成后再提交",
+  );
+  return true;
+};
+
+/**
+ * 在原生 submit 捕获阶段拦截：任务进行中直接阻止校验和执行，
+ * 避免“点击提交时任务还在进行、校验结束前已完成”导致提交旧值。
+ */
+const handleSubmitCapture = (event: Event) => {
+  if (!blockIfPending()) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+};
+
 const formProps = computed<FormProps>(() => {
   return {
     layout: "horizontal",
     model: form.value,
     onFinish: async () => {
+      if (blockIfPending()) return;
       const formData = getFormData();
       props.onSubmit?.(formData);
     },
@@ -60,6 +85,7 @@ defineExpose({
   getFormData,
   setFormData,
   setAsDefault,
+  isPending,
 });
 </script>
 
@@ -69,6 +95,7 @@ defineExpose({
     :name="id"
     :style="{ width }"
     v-bind="{ ...$attrs, ...formProps }"
+    @submit.capture="handleSubmitCapture"
   >
     <FormContent :columns="visibleColumns" :is-view="isView" />
 

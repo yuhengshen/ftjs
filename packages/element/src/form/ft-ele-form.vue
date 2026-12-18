@@ -21,12 +21,14 @@ const {
   resetToDefault,
   setAsDefault,
   setFormData,
+  isPending,
 } = useForm<FtEleFormProps<F>>(props);
 
 const { formRef, formProps, isFloating, handleSubmit, handleReset } =
   useEleForm(props, {
     getFormData,
     resetToDefault,
+    isPending,
   });
 
 defineExpose({
@@ -35,6 +37,7 @@ defineExpose({
   getFormData,
   setFormData,
   setAsDefault,
+  isPending,
 });
 </script>
 

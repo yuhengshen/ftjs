@@ -33,12 +33,14 @@ const {
   resetColumnsChecked,
   resetColumnsSort,
   setAsDefault,
+  isPending,
 } = useForm<FtEleFormSearchProps<F>>(props);
 
 const { formRef, formProps, isFloating, handleSubmit, handleReset } =
   useEleForm(props, {
     getFormData,
     resetToDefault,
+    isPending,
   });
 
 /**
@@ -81,6 +83,7 @@ defineExpose({
   getFormData,
   setFormData,
   setAsDefault,
+  isPending,
 });
 </script>
 

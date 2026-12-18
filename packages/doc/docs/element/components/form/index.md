@@ -117,9 +117,36 @@ registerForm(
 );
 ```
 
+## 进行中任务与提交拦截（pending）
+
+表单内可能需要执行耗时异步操作（如文件上传）。在 ftjs 表单内注册的异步任务进行期间，表单会阻止提交并给出提示，避免提交旧值。
+
+- 在表单内任意组件中调用 `useFormPending()`（来自 `@ftjs/core`）：
+  - `beginPending()`：开始一个任务，返回幂等的结束函数，适用于上传等需要自行控制完成时机的场景
+  - `runWithPending(task)`：包装异步任务，执行期间自动保持 pending，结束后（含失败）恢复
+  - `isPending`：当前表单是否存在进行中的任务（`ComputedRef<boolean>`）
+- `FtEleForm` / `FtEleFormSearch` 新增暴露 `isPending`，提交前会检查该状态并通过 `ElMessage.warning` 提示，不会调用 `validate()` 与 `onSubmit`。
+- 提示文案可通过 locale 的 `form.pending` 自定义（缺省为“有操作正在进行，请等待完成后再提交”）；其他适配器（antd / tdesign）同样会阻止提交并调用各自的消息组件提示。
+- `FtEleForm` 不使用内置按钮（`hideFooter`）时，业务提交前可通过 `formRef.value?.isPending` 复用同一状态自行判断。
+
+```ts
+import { useFormPending } from "@ftjs/core";
+
+const pending = useFormPending();
+
+async function upload() {
+  const end = pending.beginPending();
+  try {
+    // ... 上传并回写表单值
+  } finally {
+    end();
+  }
+}
+```
+
 ## 关于 Upload
 
-内置组件不包含上传。上传涉及接口地址、鉴权、文件校验、回显等强业务逻辑，不同项目差异很大，因此不提供开箱即用的实现，请参考 [自定义组件 Upload](/element/examples/custom-upload/) 自行注册。
+内置组件不包含上传。上传涉及接口地址、鉴权、文件校验、回显等强业务逻辑，不同项目差异很大，因此不提供开箱即用的实现，请参考 [自定义组件 Upload](/element/examples/custom-upload/) 自行注册。使用上传时，建议将上传任务通过 `useFormPending` 登记到表单，以便在任务进行期间自动阻止提交。
 
 ## 方法
 

@@ -9,6 +9,7 @@ export {
 } from "./form";
 export type {
   FtEleFormProps,
+  FtEleFormInstance,
   FtEleFormSearchProps,
   FtEleFormSearchInstance,
   FtEleFormColumn,

@@ -38,3 +38,4 @@ import Demo from "./demo.vue";
 - `props` 可以传递 Element Plus Upload 的原生属性
 - 查看模式可根据业务需求自定义展示方式
 - 可以懒注册来分割 chunk，但需要确保在表单初始化前完成注册
+- 建议在 `http-request` 中用 `useFormPending()` 的 `runWithPending` 包装上传任务，上传完成前表单会自动阻止提交并提示

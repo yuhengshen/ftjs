@@ -33,6 +33,29 @@
 - 处理表单提交事件
 - 接收经过验证的表单数据作为参数
 
+### useFormPending（进行中任务）
+
+表单内异步任务（如文件上传）可通过 `useFormPending()` 登记为 pending。任务进行期间，表单组件会阻止提交并提示，避免提交旧值。
+
+```ts
+import { useFormPending } from "@ftjs/core";
+
+const { isPending, beginPending, runWithPending } = useFormPending();
+
+// 手动控制完成时机（上传场景）
+const end = beginPending();
+try {
+  await uploadFile();
+} finally {
+  end();
+}
+
+// 或包装异步任务
+await runWithPending(() => uploadFile());
+```
+
+不在 ftjs 表单内调用时返回空实现（`isPending` 恒为 `false`），组件可安全复用。
+
 ### 代码示例
 
 ```vue

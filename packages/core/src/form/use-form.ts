@@ -28,6 +28,13 @@ import { MaybeRefOrFormGetter, RecordPath } from "../type-helper";
 
 interface FormInject<F extends Record<string, any>> {
   form: ComputedRef<F>;
+  /** 是否存在进行中的异步任务（如文件上传），用于提交拦截 */
+  isPending: ComputedRef<boolean>;
+  /**
+   * 开始一个异步任务，返回幂等的结束函数。
+   * 适用于上传等需要在完成后回写表单值的场景。
+   */
+  beginPending: () => () => void;
 }
 
 export function isFormGetter<T, F extends Record<string, any>>(
@@ -54,7 +61,53 @@ export function toValueWithForm<T extends Record<string, any>, R>(
 export const useFormInject = <
   F extends Record<string, any> = Record<string, any>,
 >() => {
-  return inject<FormInject<F>>(provideFormKey);
+  // 显式传入默认值，避免在表单外（如复用上传组件）调用时触发 Vue inject not found 警告
+  return inject<FormInject<F> | undefined>(provideFormKey, undefined);
+};
+
+export interface FormPendingController {
+  /** 表单是否有进行中的异步任务 */
+  isPending: ComputedRef<boolean>;
+  /** 开始一个异步任务，返回幂等的结束函数 */
+  beginPending: () => () => void;
+  /** 包装异步任务，执行期间表单处于 pending 状态 */
+  runWithPending: <T>(task: () => T | Promise<T>) => Promise<T>;
+}
+
+const alwaysFalse = computed(() => false);
+const noopEnd = () => {};
+
+/**
+ * 在表单内的任意组件中登记异步任务（如文件上传）。
+ *
+ * 任务进行期间，`FtEleForm` / `FtEleFormSearch` 会阻止提交并提示；
+ * 也可以通过 `FtEleForm` 暴露的 `isPending` 在业务提交逻辑中自行判断。
+ *
+ * 不在 ftjs 表单内调用时返回空实现，便于组件复用。
+ */
+export const useFormPending = (): FormPendingController => {
+  const injected = useFormInject();
+  if (!injected) {
+    return {
+      isPending: alwaysFalse,
+      beginPending: () => noopEnd,
+      runWithPending: async task => task(),
+    };
+  }
+
+  const beginPending = injected.beginPending;
+  return {
+    isPending: injected.isPending,
+    beginPending,
+    runWithPending: async task => {
+      const end = beginPending();
+      try {
+        return await task();
+      } finally {
+        end();
+      }
+    },
+  };
 };
 
 /**
@@ -257,6 +310,34 @@ export const useForm = <P extends FtBaseFormProps<any>>(props: P) => {
       props["onUpdate:formData"]?.(v);
     },
   });
+
+  const pendingCount = ref(0);
+  const isPending = computed(() => pendingCount.value > 0);
+
+  /**
+   * 开始一个异步任务，返回幂等的结束函数
+   */
+  const beginPending = () => {
+    pendingCount.value += 1;
+    let ended = false;
+    return () => {
+      if (ended) return;
+      ended = true;
+      pendingCount.value = Math.max(0, pendingCount.value - 1);
+    };
+  };
+
+  /**
+   * 包装异步任务，执行期间表单处于 pending 状态
+   */
+  const runWithPending = async <T>(task: () => T | Promise<T>): Promise<T> => {
+    const end = beginPending();
+    try {
+      return await task();
+    } finally {
+      end();
+    }
+  };
 
   const { columnsChecked, resetColumnsChecked } = useColumnsChecked(
     columns,
@@ -545,6 +626,8 @@ export const useForm = <P extends FtBaseFormProps<any>>(props: P) => {
 
   provide(provideFormKey, {
     form,
+    isPending,
+    beginPending,
   });
 
   return {
@@ -558,6 +641,9 @@ export const useForm = <P extends FtBaseFormProps<any>>(props: P) => {
     setAsDefault,
     resetColumnsChecked,
     resetColumnsSort,
+    isPending,
+    beginPending,
+    runWithPending,
   };
 };
 

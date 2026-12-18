@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { nextTick } from "vue";
-import { useForm, useFormInject } from "./use-form";
+import { useForm, useFormInject, useFormPending } from "./use-form";
 import { FtFormColumnBase } from "./columns";
 import { getField } from "../utils";
 
@@ -919,6 +919,76 @@ describe("useForm", () => {
 
       // 验证注入的值
       expect(injected?.form.value).toEqual(form.value);
+    });
+  });
+
+  describe("pending 状态", () => {
+    it("beginPending 支持嵌套计数且结束函数幂等", () => {
+      const { isPending, beginPending } = useForm({
+        formData,
+        columns,
+      });
+
+      expect(isPending.value).toBe(false);
+      const endFirst = beginPending();
+      const endSecond = beginPending();
+      expect(isPending.value).toBe(true);
+
+      endFirst();
+      expect(isPending.value).toBe(true);
+      // 重复调用结束函数不会多扣计数
+      endFirst();
+      expect(isPending.value).toBe(true);
+
+      endSecond();
+      expect(isPending.value).toBe(false);
+    });
+
+    it("runWithPending 在任务执行期间保持 pending，结束后恢复", async () => {
+      const { isPending, runWithPending } = useForm({
+        formData,
+        columns,
+      });
+
+      let observedPending = false;
+      const result = await runWithPending(async () => {
+        observedPending = isPending.value;
+        return 42;
+      });
+
+      expect(observedPending).toBe(true);
+      expect(result).toBe(42);
+      expect(isPending.value).toBe(false);
+    });
+
+    it("runWithPending 在任务失败时也会结束 pending", async () => {
+      const { isPending, runWithPending } = useForm({
+        formData,
+        columns,
+      });
+
+      await expect(
+        runWithPending(async () => {
+          throw new Error("upload failed");
+        }),
+      ).rejects.toThrow("upload failed");
+      expect(isPending.value).toBe(false);
+    });
+
+    it("useFormPending 通过 inject 共享表单的 pending 状态", () => {
+      const { isPending, beginPending } = useForm({
+        formData,
+        columns,
+      });
+
+      const pending = useFormPending();
+      expect(pending.isPending.value).toBe(false);
+
+      const end = pending.beginPending();
+      expect(isPending.value).toBe(true);
+      expect(pending.isPending.value).toBe(true);
+      end();
+      expect(pending.isPending.value).toBe(false);
     });
   });
 });

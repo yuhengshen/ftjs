@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
-import { defineComponent, h, nextTick } from "vue";
+import { defineComponent, h, nextTick, ref } from "vue";
 import { useFormPending } from "@ftjs/core";
 import { ElMessage } from "element-plus";
 import FtEleForm from "./ft-ele-form.vue";
@@ -590,5 +590,76 @@ describe("FtEleForm", () => {
       "ft-ele-form--floating",
     );
     expect(wrapper.text()).toContain("张三");
+  });
+
+  it("切换查看态时保留列样式，props 中的样式仅作用于控件", async () => {
+    const columns: FtEleFormProps<FormData>["columns"] = [
+      {
+        field: "name",
+        title: "姓名",
+        type: "input",
+        defaultValue: "张三",
+        class: "full-row",
+        style: { gridColumn: "1 / -1" },
+        props: { class: "name-input", style: { width: "180px" } },
+      },
+      { field: "age", title: "年龄", type: "input-number" },
+    ];
+
+    const wrapper = mount(FtEleForm, {
+      props: { columns, formData: {} },
+    });
+    await flush();
+
+    const checkItemStyles = () => {
+      const [name, age] = wrapper.findAll(".el-form-item");
+      expect(name.classes()).toContain("full-row");
+      expect(name.classes()).toContain("ft-ele-form-item--input");
+      expect(name.attributes("style")).toContain("grid-column: 1 / -1");
+      expect(name.classes()).not.toContain("name-input");
+      expect(name.attributes("style")).not.toContain("180px");
+      expect(age.classes()).not.toContain("full-row");
+      expect(age.attributes("style") ?? "").not.toContain("grid-column");
+    };
+    checkItemStyles();
+    const input = wrapper.get(".el-input");
+    expect(input.classes()).toContain("name-input");
+    expect(input.attributes("style")).toContain("width: 180px");
+    expect(input.classes()).not.toContain("full-row");
+    expect(input.attributes("style")).not.toContain("grid-column");
+
+    await wrapper.setProps({ isView: true });
+    checkItemStyles();
+    expect(wrapper.find(".el-input").exists()).toBe(false);
+    expect(wrapper.text()).toContain("张三");
+  });
+
+  it("列级查看态下响应 class getter 和 style ref 的更新", async () => {
+    const expanded = ref(false);
+    const style = ref({ marginBottom: "8px" });
+    const columns: FtEleFormProps<FormData>["columns"] = [
+      {
+        field: "name",
+        title: "姓名",
+        type: "input",
+        isView: true,
+        class: () => ["name-item", { expanded: expanded.value }],
+        style,
+      },
+    ];
+    const wrapper = mount(FtEleForm, {
+      props: { columns, formData: {} },
+    });
+    await flush();
+    const item = wrapper.get(".el-form-item.name-item");
+    expect(wrapper.find(".el-input").exists()).toBe(false);
+    expect(item.classes()).not.toContain("expanded");
+    expect(item.attributes("style")).toContain("margin-bottom: 8px");
+
+    expanded.value = true;
+    style.value = { marginBottom: "24px" };
+    await nextTick();
+    expect(item.classes()).toContain("expanded");
+    expect(item.attributes("style")).toContain("margin-bottom: 24px");
   });
 });

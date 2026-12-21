@@ -8,6 +8,7 @@ FtEleForm 组件通过 `columns` 属性定义表单项，通过 `v-model:formDat
 
 <script setup lang="ts">
 import Form from "./demo.vue";
+import ColumnStyle from "./column-style.vue";
 </script>
 
 :::tabs
@@ -65,6 +66,8 @@ Element 的列定义（`EleColumnBase`）在 [通用列属性](/guide/core/form/
 | ------ | --------------------------------- | -------------------------------------------------- | ------ |
 | rules  | 校验规则，透传 Form.Item 的 rules | `MaybeRefOrGetter<FormItemRule \| FormItemRule[]>` | -      |
 | extra  | 表单项下方的说明文字              | `MaybeRefOrGetter<VNodeChild>`                     | -      |
+| class  | 表单项根节点的类名                | `MaybeRefOrGetter<ClassValue>`                     | -      |
+| style  | 表单项根节点的内联样式            | `MaybeRefOrGetter<StyleValue>`                     | -      |
 
 ```typescript
 const columns = [
@@ -82,6 +85,29 @@ const columns = [
 ::: tip 校验
 表单校验基于 Element Plus 的 `ElForm.validate()` 实现，点击提交按钮时会先校验，校验通过后才触发 `submit` 事件并返回 `getFormData()` 的结果。
 :::
+
+## 设置单个表单项的样式
+
+在 `columns` 中用顶层 `class` 和 `style` 设置整项的布局，包括标签和内容。两者在编辑态和查看态都生效，也支持 `ref`、`computed` 和 getter。只想调整输入框等控件时，使用 `props.class` 和 `props.style`。
+
+- `class` 支持字符串、布尔值对象和数组，例如 `class: () => ["remark", { expanded: expanded.value }]`。
+- `style` 支持 Vue 的 `StyleValue`，可以使用 CSS 字符串、样式对象或数组。
+
+下面的表单使用 CSS Grid 布局。切换到查看态后，备注仍通过 `full-row` 独占整行。也可以直接在备注列配置 `style: { gridColumn: "1 / -1" }`。
+
+:::tabs
+
+== 示例
+
+<ColumnStyle />
+
+== 代码
+
+<<< ./column-style.vue
+
+:::
+
+使用 `editRender` 或 `viewRender` 时，类名和样式遵循 Vue 的属性透传规则。自定义组件有多个根节点或关闭了属性继承时，请在目标节点上绑定 `$attrs`。
 
 ## 自定义组件
 

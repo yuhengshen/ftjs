@@ -228,4 +228,26 @@ describe("FtEleFormSearch", () => {
     const dateItem = wrapper.findAll(".el-form-item")[2];
     expect(dateItem.attributes("style")).toContain("span 2");
   });
+
+  it("列样式可覆盖搜索表单默认跨列布局，移除后恢复默认值", async () => {
+    const dateColumn: FtEleFormSearchProps<SearchData>["columns"][number] = {
+      field: "date",
+      title: "创建时间",
+      type: "date-picker",
+      props: { type: "datetimerange" },
+      class: "date-item",
+    };
+    const wrapper = mount(FtEleFormSearch, {
+      props: {
+        columns: [{ ...dateColumn, style: { gridColumn: "1 / -1" } }],
+        formData: {},
+      },
+    });
+    await flush();
+    const item = wrapper.get(".el-form-item.date-item");
+    expect(item.attributes("style")).toContain("grid-column: 1 / -1");
+
+    await wrapper.setProps({ columns: [dateColumn] });
+    expect(item.attributes("style")).toContain("span 2");
+  });
 });

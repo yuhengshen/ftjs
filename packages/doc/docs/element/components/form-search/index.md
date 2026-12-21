@@ -40,6 +40,22 @@ import FormSearch from "./demo.vue";
 搜索表单默认使用浮动标签布局（`labelMode="floating"`）：标签在输入框内充当 placeholder，聚焦或有值后浮到输入框左上角并骑在边框线上，输入框保持默认高度，同时避免固定 label 宽度浪费横向空间。浮动布局默认列宽为 `240px`，日期范围输入只占一列（`datetimerange` 需要完整显示日期和时间，仍占两列）；需要传统左侧标签布局时传 `label-mode="default"`（默认列宽 `280px`，日期范围占两列）。
 :::
 
+## 设置单个搜索项的布局
+
+搜索表单已启用 CSS Grid，支持与 [普通表单](/element/components/form/#设置单个表单项的样式) 相同的列级 `class` 和 `style`。顶层 `style` 会与默认布局合并，同名属性以列配置为准。下面用 `gridColumn` 让原本占两列的时间范围独占一行。
+
+```ts
+const columns = [
+  {
+    field: "date",
+    title: "创建时间",
+    type: "date-picker",
+    style: { gridColumn: "1 / -1" },
+    props: { type: "datetimerange" },
+  },
+];
+```
+
 ## 事件
 
 | 事件名          | 说明             | 回调参数                |

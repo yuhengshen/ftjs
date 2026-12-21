@@ -2,6 +2,7 @@
 import { FtEleFormColumn } from "./register";
 import FormContentItem from "./form-content-item.vue";
 import { getField, unrefs } from "@ftjs/core";
+import { toValue } from "vue";
 
 defineOptions({
   name: "FtEleFormContent",
@@ -45,7 +46,7 @@ const isSpan2Column = (column: FtEleFormColumn<F>) => {
   return false;
 };
 
-const getStyle = (column: FtEleFormColumn<F>) => {
+const getDefaultStyle = (column: FtEleFormColumn<F>) => {
   if (!props.isSearch) return;
   if (isSpan2Column(column)) {
     return {
@@ -61,8 +62,9 @@ const getStyle = (column: FtEleFormColumn<F>) => {
     :key="getField(column)"
     :column="column"
     :is-view="isView"
-    :style="getStyle(column)"
+    :style="[getDefaultStyle(column), toValue(column.style)]"
     :class="[
+      toValue(column.class),
       { 'ftjs-form-is-view': isView },
       `ft-ele-form-item--${column.type}`,
       { 'is-stacked-label': STACKED_LABEL_TYPES.has(column.type as string) },

@@ -2,6 +2,7 @@
 import { FtTdFormColumn } from "./register";
 import FormContentItem from "./form-content-item.vue";
 import { getField } from "@ftjs/core";
+import { toValue } from "vue";
 
 defineOptions({
   name: "FtTdFormContent",
@@ -32,8 +33,11 @@ const getStyle = (column: FtTdFormColumn<F>) => {
     :column="column"
     :is-view="isView"
     :style="getStyle(column)"
-    :class="{
-      'ftjs-form-is-view': isView,
-    }"
+    :class="[
+      toValue(column.class),
+      {
+        'ftjs-form-is-view': isView,
+      },
+    ]"
   />
 </template>

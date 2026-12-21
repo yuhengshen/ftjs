@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
-import { defineComponent, h, nextTick } from "vue";
+import { defineComponent, h, nextTick, ref } from "vue";
 import { useFormPending } from "@ftjs/core";
 import { message } from "ant-design-vue";
 // 测试环境避免 register.tsx 与内置组件的循环依赖
@@ -20,11 +20,14 @@ import FtAntdForm from "./ft-antd-form.vue";
 import type { FtAntdFormProps } from "./index";
 import { formRenderMap } from "./register";
 import Input from "./components/input";
+import RangePicker from "./components/range-picker";
 
 formRenderMap.set("input", Input);
+formRenderMap.set("range-picker", RangePicker);
 
 interface FormData {
   name?: string;
+  range?: string[];
 }
 
 const flush = async () => {
@@ -164,5 +167,53 @@ describe("FtAntdForm", () => {
     expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(onSubmit.mock.calls[0][0]).toEqual({ name: "张三" });
     warningSpy.mockRestore();
+  });
+
+  it("列级 class 应用到表单项根节点，编辑态与查看态均生效", async () => {
+    const expanded = ref(false);
+    const columns: FtAntdFormProps<FormData>["columns"] = [
+      {
+        field: "name",
+        title: "姓名",
+        type: "input",
+        defaultValue: "张三",
+        class: () => ["name-item", { expanded: expanded.value }],
+        props: { class: "name-input" } as any,
+      },
+    ];
+    const wrapper = mount(FtAntdForm, {
+      props: { columns, formData: {} },
+    });
+    await flush();
+
+    const item = wrapper.get(".ant-form-item");
+    expect(item.classes()).toContain("name-item");
+    expect(item.classes()).not.toContain("expanded");
+    expect(item.classes()).not.toContain("name-input");
+    const input = wrapper.get(".name-input");
+    expect(input.classes()).not.toContain("name-item");
+
+    expanded.value = true;
+    await nextTick();
+    expect(item.classes()).toContain("expanded");
+
+    await wrapper.setProps({ isView: true });
+    await flush();
+    const viewItem = wrapper.get(".ant-form-item");
+    expect(viewItem.classes()).toContain("name-item");
+    expect(viewItem.classes()).toContain("expanded");
+    expect(wrapper.find(".name-input").exists()).toBe(false);
+    expect(wrapper.text()).toContain("张三");
+  });
+
+  it("range-picker 查看态空值显示占位符", async () => {
+    const rangeColumns: FtAntdFormProps<FormData>["columns"] = [
+      { field: "range", title: "日期范围", type: "range-picker" },
+    ];
+    const wrapper = mount(FtAntdForm, {
+      props: { columns: rangeColumns, formData: {}, isView: true },
+    });
+    await flush();
+    expect(wrapper.text()).toContain("-");
   });
 });

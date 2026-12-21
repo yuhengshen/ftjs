@@ -30,6 +30,53 @@ import Form from "./demo.vue";
 
 :::
 
+## 表单列扩展属性
+
+TDesign 的列定义（`TdColumnBase`）在 [通用列属性](/guide/core/form/column) 基础上，额外支持以下属性：
+
+| 属性名 | 说明                                     | 类型                           | 默认值 |
+| ------ | ---------------------------------------- | ------------------------------ | ------ |
+| class  | 表单项根节点的类名，编辑态和查看态均生效 | `MaybeRefOrGetter<ClassValue>` | -      |
+| rules  | 校验规则                                 | `FormRule[]`                   | -      |
+
+## 设置单个表单项的样式
+
+在 `columns` 中用顶层 `class` 设置表单项根节点（`.t-form__item`）的类名，编辑态和查看态均生效，也支持 `ref`、`computed` 和 getter。只想调整输入框等控件时，使用 `column.props` 透传控件属性。
+
+- `class` 支持字符串、布尔值对象和数组，例如 `class: () => ["remark", { expanded: expanded.value }]`。
+
+给表单加上 `contact-form` 类并启用 CSS Grid 布局：
+
+```vue
+<FtTdForm class="contact-form" :columns="columns" />
+```
+
+```ts
+const columns = [
+  {
+    field: "remark",
+    title: "备注",
+    type: "textarea",
+    class: "full-row",
+    props: { placeholder: "请输入备注" },
+  },
+];
+```
+
+```css
+.contact-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  column-gap: 16px;
+}
+
+.contact-form .full-row {
+  grid-column: 1 / -1;
+}
+```
+
+使用 `editRender` 或 `viewRender` 时，类名遵循 Vue 的属性透传规则。自定义组件有多个根节点或关闭了属性继承时，请在目标节点上绑定 `$attrs`。
+
 ## 组件属性
 
 ## 方法

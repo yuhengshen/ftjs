@@ -1,6 +1,7 @@
 <script setup lang="ts" generic="F extends Record<string, any>">
 import { FtAntdFormColumn } from "./register";
 import { getField } from "@ftjs/core";
+import { toValue } from "vue";
 import FormContentItem from "./form-content-item.vue";
 defineOptions({
   name: "FtAntdFormContent",
@@ -19,8 +20,11 @@ defineProps<{
     :key="getField(column)"
     :column="column"
     :is-view="isView"
-    :class="{
-      'ftjs-form-is-view': isView,
-    }"
+    :class="[
+      toValue(column.class),
+      {
+        'ftjs-form-is-view': isView,
+      },
+    ]"
   />
 </template>

@@ -23,10 +23,8 @@ export default defineFormItem<FtFormColumnRangePicker<any>>(props => {
   const formItemProps = useFormItemProps(props.column);
 
   const viewText = computed(() => {
-    if (props.isView) {
-      return valueComputed.value.join(" ~ ");
-    }
-    return "";
+    if (!props.isView) return "";
+    return valueComputed.value?.join(" ~ ") || "-";
   });
 
   return () => {

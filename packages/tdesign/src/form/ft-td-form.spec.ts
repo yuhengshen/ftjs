@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { mount } from "@vue/test-utils";
-import { defineComponent, h, nextTick } from "vue";
+import { defineComponent, h, nextTick, ref } from "vue";
 import { useFormPending } from "@ftjs/core";
 import { MessagePlugin } from "tdesign-vue-next";
 // 测试环境避免 register.tsx 与内置组件的循环依赖
@@ -177,5 +177,42 @@ describe("FtTdForm", () => {
     await flush();
     expect(onSubmit).toHaveBeenCalledTimes(1);
     warningSpy.mockRestore();
+  });
+
+  it("列级 class 应用到表单项根节点，编辑态与查看态均生效", async () => {
+    const expanded = ref(false);
+    const columns: FtTdFormProps<FormData>["columns"] = [
+      {
+        field: "name",
+        title: "姓名",
+        type: "input",
+        defaultValue: "张三",
+        class: () => ["name-item", { expanded: expanded.value }],
+        props: { class: "name-input" } as any,
+      },
+    ];
+    const wrapper = mount(FtTdForm, {
+      props: { columns, formData: {} },
+    });
+    await flush();
+
+    const item = wrapper.get(".t-form__item");
+    expect(item.classes()).toContain("name-item");
+    expect(item.classes()).not.toContain("expanded");
+    expect(item.classes()).not.toContain("name-input");
+    const input = wrapper.get(".name-input");
+    expect(input.classes()).not.toContain("name-item");
+
+    expanded.value = true;
+    await nextTick();
+    expect(item.classes()).toContain("expanded");
+
+    await wrapper.setProps({ isView: true });
+    await flush();
+    const viewItem = wrapper.get(".t-form__item");
+    expect(viewItem.classes()).toContain("name-item");
+    expect(viewItem.classes()).toContain("expanded");
+    expect(wrapper.find(".name-input").exists()).toBe(false);
+    expect(wrapper.text()).toContain("张三");
   });
 });

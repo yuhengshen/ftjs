@@ -1,6 +1,11 @@
 import { FtFormColumnBase, Unrefs, ValueOf } from "@ftjs/core";
 import type { FormRule } from "tdesign-vue-next";
-import { defineComponent, SetupContext, type Component } from "vue";
+import {
+  defineComponent,
+  SetupContext,
+  type Component,
+  type MaybeRefOrGetter,
+} from "vue";
 import AutoComplete, {
   FtFormColumnAutoComplete,
 } from "./components/auto-complete";
@@ -26,8 +31,12 @@ import Switch, { FtFormColumnSwitch } from "./components/switch";
 import Textarea, { FtFormColumnTextarea } from "./components/textarea";
 import TimePicker, { FtFormColumnTimePicker } from "./components/time-picker";
 import TreeSelect, { FtFormColumnTreeSelect } from "./components/tree-select";
+type ClassValue = string | Record<string, boolean> | ClassValue[];
+
 export interface TdColumnBase<FormData extends Record<string, any>>
   extends FtFormColumnBase<FormData> {
+  /** 表单项根节点的类名，编辑态和查看态均生效 */
+  class?: MaybeRefOrGetter<ClassValue>;
   rules?: FormRule[];
 }
 

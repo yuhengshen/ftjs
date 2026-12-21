@@ -40,6 +40,7 @@ antd 的列定义（`AntdColumnBase`）在 [通用列属性](/guide/core/form/co
 
 | 属性名 | 说明                                          | 类型                             | 默认值 |
 | ------ | --------------------------------------------- | -------------------------------- | ------ |
+| class  | 表单项根节点的类名，编辑态和查看态均生效      | `MaybeRefOrGetter<ClassValue>`   | -      |
 | extra  | 表单项下方的说明文字，透传 Form.Item 的 extra | `MaybeRefOrGetter<VueNode>`      | -      |
 | rules  | 校验规则，透传 Form.Item 的 rules             | `MaybeRefOrGetter<ColumnRule[]>` | -      |
 
@@ -55,6 +56,45 @@ const columns = [
   },
 ];
 ```
+
+## 设置单个表单项的样式
+
+在 `columns` 中用顶层 `class` 设置表单项根节点（`.ant-form-item`）的类名，编辑态和查看态均生效，也支持 `ref`、`computed` 和 getter。只想调整输入框等控件时，使用 `column.props` 透传控件属性。
+
+- `class` 支持字符串、布尔值对象和数组，例如 `class: () => ["remark", { expanded: expanded.value }]`。
+- `style` 可被 Ant Design Vue 的 `Form.Item` 透传到内部的 `.ant-form-item-row`，因此列定义暂只提供 `class`；需要布局调整时请结合 CSS 使用。
+
+给表单加上 `contact-form` 类并启用 CSS Grid 布局：
+
+```vue
+<FtAntdForm class="contact-form" :columns="columns" />
+```
+
+```ts
+const columns = [
+  {
+    field: "remark",
+    title: "备注",
+    type: "textarea",
+    class: "full-row",
+    props: { placeholder: "请输入备注" },
+  },
+];
+```
+
+```css
+.contact-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  column-gap: 16px;
+}
+
+.contact-form .full-row {
+  grid-column: 1 / -1;
+}
+```
+
+使用 `editRender` 或 `viewRender` 时，类名遵循 Vue 的属性透传规则。自定义组件有多个根节点或关闭了属性继承时，请在目标节点上绑定 `$attrs`。
 
 ## 方法
 

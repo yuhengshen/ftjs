@@ -44,8 +44,12 @@ export type VNodeChildAtom =
   | void;
 export type VueNode = VNodeChildAtom | VNodeChildAtom[] | VNode;
 
+type ClassValue = string | Record<string, boolean> | ClassValue[];
+
 export interface AntdColumnBase<FormData extends Record<string, any>>
   extends FtFormColumnBase<FormData> {
+  /** 表单项根节点的类名，编辑态和查看态均生效 */
+  class?: MaybeRefOrGetter<ClassValue>;
   /**
    * 表单项下方的说明文字（透传 Form.Item 的 extra）
    */

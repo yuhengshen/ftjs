@@ -327,9 +327,31 @@
   transform: translateY(-50%);
 }
 
-/* 给上方的标签让出空间，避免与控件重叠 */
+/*
+ * 默认 checkbox / radio、switch、slider、rate 等内容在控件高度内垂直居中，
+ * 顶部本身是空白，不需要给上方的标签额外让位；
+ * 搜索表单等 grid 布局中加 padding 会把该行撑高 8px，与同排输入框错位。
+ *
+ * 以下情况顶部会占用空间，仍需给标签让出 8px：
+ * - 颜色选择器、按钮样式或带边框的 radio / checkbox 顶部有可见边框
+ * - 滑块带输入框时输入框占满高度；垂直滑块圆点可以贴到顶部
+ * - small 尺寸控件高度只有 24px，顶部留白不足以容纳浮动标签
+ */
 .ft-ele-form--floating
-  .el-form-item.is-stacked-label:has(> .el-form-item__label)
+  .el-form-item.is-stacked-label:has(> .el-form-item__label):has(
+    .el-color-picker,
+    .el-radio-button,
+    .el-checkbox-button,
+    .el-checkbox.is-bordered,
+    .el-radio.is-bordered,
+    .el-slider .show-input,
+    .el-slider.is-vertical,
+    .el-switch--small,
+    .el-slider--small,
+    .el-rate--small,
+    .el-checkbox--small,
+    .el-radio--small
+  )
   .el-form-item__content {
   padding-top: 8px;
 }

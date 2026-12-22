@@ -9,7 +9,7 @@
 
 ---
 
-ftjs 是基于 [Vue 3](https://github.com/vuejs/core) 的表单和表格组件库。
+ftjs 是基于 [Vue 3](https://github.com/vuejs/core) 的表单和表格组件库，由与 UI 无关的核心库 [@ftjs/core](https://ftjs-docs.yhs.ink/guide/core/introduction.html) 和各 UI 适配器组成。
 
 ## 特性
 
@@ -24,7 +24,7 @@ ftjs 是基于 [Vue 3](https://github.com/vuejs/core) 的表单和表格组件�
 | :--------------------------------------------------------------- | :------------------------------------------------------------ |
 | [ant-design-vue](https://github.com/vueComponent/ant-design-vue) | ✔️ 已完成 [@ftjs/antd](https://ftjs-docs.yhs.ink/antd/)       |
 | [tdesign-vue-next](https://github.com/Tencent/tdesign-vue-next)  | 🚧 进行中 [@ftjs/tdesign](https://ftjs-docs.yhs.ink/tdesign/) |
-| [element-plus](https://github.com/element-plus/element-plus)     | 🚧 进行中 [@ftjs/element](https://ftjs-docs.yhs.ink/element/) |
+| [element-plus](https://github.com/element-plus/element-plus)     | ✔️ 已完成 [@ftjs/element](https://ftjs-docs.yhs.ink/element/) |
 
 ## 文档
 

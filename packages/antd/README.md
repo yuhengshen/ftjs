@@ -5,7 +5,11 @@
 
 ---
 
-ant-design-vue 适配器
+ant-design-vue 适配器，提供 `FtAntdForm`、`FtAntdFormSearch`、`FtVxeTable` 三个组件：
+
+- 声明式表单 / 搜索表单 / 表格配置
+- 表单校验与提交、列 `class` / `extra`、自定义组件扩展
+- 搜索联动、分页、自适应高度、行内编辑校验、列配置与分组表头（`FtVxeTable` 基于 `vxe-table` 实现）
 
 ## 文档
 

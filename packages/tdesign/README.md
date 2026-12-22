@@ -5,7 +5,10 @@
 
 ---
 
-tdesign-vue-next 适配器
+tdesign-vue-next 适配器，提供 `FtTdForm`、`FtTdFormSearch` 两个表单组件：
+
+- 声明式表单 / 搜索表单配置
+- 表单校验与提交、列 `class`、自定义组件扩展
 
 ## 文档
 

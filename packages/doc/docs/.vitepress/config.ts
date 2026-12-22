@@ -75,6 +75,10 @@ export default defineConfig({
               text: "antd 示例",
               link: "/antd/examples/reset-to-default/",
             },
+            {
+              text: "element 示例",
+              link: "/element/examples/custom-upload/",
+            },
           ],
         },
         {

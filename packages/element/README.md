@@ -8,8 +8,10 @@
 element-plus 适配器，提供 `FtEleForm`、`FtEleFormSearch`、`FtEleVxeTable` 三个组件：
 
 - 声明式表单 / 搜索表单 / 表格配置
-- 表单校验、行内编辑校验
-- 虚拟滚动、分页、自适应高度、列配置与分组表头（`FtEleVxeTable` 位于子入口 `@ftjs/element/vxe-table`）
+- 表单校验与提交、列 `class` / `style`、自定义组件扩展
+- 虚拟滚动、分页、自适应高度、行内编辑校验、列配置与分组表头（`FtEleVxeTable` 位于子入口 `@ftjs/element/vxe-table`）
+
+使用 `FtEleVxeTable` 时需额外安装 `vxe-table`、`vxe-pc-ui`、`xe-utils`。
 
 ## 文档
 

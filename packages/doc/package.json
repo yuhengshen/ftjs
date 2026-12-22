@@ -12,15 +12,15 @@
   "dependencies": {
     "@ant-design/icons-vue": "catalog:",
     "@ftjs/antd": "workspace:*",
-    "@ftjs/element": "workspace:*",
     "@ftjs/core": "workspace:*",
+    "@ftjs/element": "workspace:*",
     "@ftjs/tdesign": "workspace:*",
     "ant-design-vue": "catalog:",
     "dayjs": "catalog:",
+    "element-plus": "catalog:",
     "es-toolkit": "^1.33.0",
     "tdesign-icons-vue-next": "catalog:",
     "tdesign-vue-next": "catalog:",
-    "element-plus": "catalog:",
     "vitepress": "^1.6.3",
     "vue": "catalog:",
     "vxe-pc-ui": "catalog:",
@@ -33,6 +33,7 @@
   },
   "devDependencies": {
     "@vitejs/plugin-vue-jsx": "catalog:",
+    "vitepress-plugin-llms": "^1.15.0",
     "vitepress-plugin-npm-commands": "^0.7.0",
     "vitepress-plugin-tabs": "^0.6.0"
   }

@@ -192,8 +192,12 @@ const handleEdit = (row: TableData) => {
 };
 
 // 保存编辑
-const handleSave = (row: TableData) => {
-  tableRef.value?.gridRef?.clearEdit();
+const handleSave = async (row: TableData) => {
+  const gridRef = tableRef.value?.gridRef;
+  if (!gridRef) return;
+  await gridRef.clearEdit();
+  // 同步到 vxe 的原始快照，否则再次取消会回退到最初的值
+  await gridRef.reloadRow(row);
 };
 
 // 取消编辑

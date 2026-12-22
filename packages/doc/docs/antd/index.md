@@ -3,7 +3,7 @@
 > @ftjs/antd 是基于 @ftjs/core 的 Ant Design Vue 适配器，提供了与 Ant Design Vue 组件库的无缝集成。
 
 ::: info 按需使用
-预制的 `FtAntdForm`、`FtAntdFormSearch`、`FtTable`、`FtVxeTable` 可以按需使用，你也可以根据项目需求将特定组件源码拷贝一份自己去修改。得益于 treeshaking 机制，未使用的组件不会增加打包体积。
+预制的 `FtAntdForm`、`FtAntdFormSearch`、`FtVxeTable` 可以按需使用，你也可以根据项目需求将特定组件源码拷贝一份自己去修改。得益于 treeshaking 机制，未使用的组件不会增加打包体积。
 :::
 
 ## 简介
@@ -32,6 +32,14 @@ npm i @ftjs/core @ftjs/antd // [!=npm auto]
 | FtAntdForm       | 基础表单组件              | [查看文档](./components/form/index.md)        |
 | FtAntdFormSearch | 搜索表单组件              | [查看文档](./components/form-search/index.md) |
 | FtVxeTable       | 基于 VXE-Table 的表格组件 | [查看文档](./components/vxe-table/index.md)   |
+
+::: tip 依赖
+使用 `FtVxeTable` 需要额外安装 `vxe-table`；`@ftjs/antd` 的表单组件不依赖 vxe-table。
+:::
+
+## 自定义组件
+
+可以通过 `defineFormItem` + `registerForm` 注册自定义表单项，并声明合并 `RegisterColumnMap` 获得类型提示，参见 [自定义表单项](./components/custom/index.md) 与 [自定义表单组件](/guide/core/custom-component)。
 
 ## 示例
 

@@ -1,6 +1,6 @@
 ## 表单列类型
 
-@ftjs/antd 提供了丰富的表单列类型，对应 Ant Design Vue 的表单组件：
+@ftjs/antd 提供了以下表单列类型，对应 Ant Design Vue 的表单组件：
 
 | 类型            | 说明       | 对应组件                                                                      |
 | --------------- | ---------- | ----------------------------------------------------------------------------- |
@@ -22,22 +22,16 @@
 | ~~upload~~      | 上传       | [Upload](https://antdv.com/components/upload)                                 |
 
 ::: warning
-`upload` 组件由于业务自定义程度较高，后期将删除，建议使用自定组件注册的形式实现，参照：[TDesign自定义组件Upload](/tdesign/examples/custom-upload/)
+`upload` 组件由于业务自定义程度较高，后期将删除，建议使用自定义组件注册的形式实现，参照：[自定义组件](/guide/core/custom-component)。
 :::
 
-## 事件
+## 组件默认行为
 
-| 事件名          | 说明             | 回调参数                |
-| --------------- | ---------------- | ----------------------- |
-| submit          | 表单提交事件     | `(formData: T) => void` |
-| update:formData | 表单数据更新事件 | `(formData: T) => void` |
-
-## 方法
-
-| 方法名         | 说明                    | 参数         | 返回值          |
-| -------------- | ----------------------- | ------------ | --------------- |
-| getFormData    | 获取表单数据            | -            | `T`             |
-| resetToDefault | 重置表单到默认值        | -            | `void`          |
-| setFormData    | 直接替换当前表单值      | `Partial<T>` | `Promise<void>` |
-| setAsDefault   | 将当前值设为默认值      | `[FormData]` | `void`          |
-| formInstance   | ant-design-vue 表单实例 | -            | `FormInstance`  |
+| 类型                                          | 默认配置                                              |
+| --------------------------------------------- | ----------------------------------------------------- |
+| `input` / `textarea`                          | `allowClear`，`textarea` 额外开启 `showCount`         |
+| `auto-complete`                               | `allowClear`                                          |
+| `date-picker`                                 | `valueFormat: "YYYY-MM-DD"`（可被 `props` 覆盖）      |
+| `range-picker`                                | `valueFormat` 随 `showTime` 自动选择日期/日期时间格式 |
+| `tree-select`                                 | `allowClear`                                          |
+| `switch` / `radio` / `cascader` / `select` 等 | 查看态展示选项文本或 `-`，可通过 `viewRender` 自定义  |

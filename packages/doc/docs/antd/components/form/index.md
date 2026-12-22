@@ -30,9 +30,36 @@ FtAntdForm 组件继承了 @ftjs/core 的表单属性，并扩展了 Ant Design 
 | ----------------- | ---------------------------------- | ----------------------- | ----------------- |
 | formData          | 表单数据（v-model:formData）       | `T`                     | 根据`columns`生成 |
 | columns           | 表单列定义                         | `FtAntdFormColumn<T>[]` | -                 |
+| isView            | 是否查看模式                       | `boolean`               | `false`           |
+| cache             | 表单配置缓存标识（用于搜索表单）   | `string`                | -                 |
+| onSubmit          | 提交处理函数                       | `(formData: T) => void` | -                 |
 | internalFormProps | Ant Design Vue Form 组件的原生属性 | `FormProps`             | -                 |
+| width             | 表单宽度                           | `string`                | -                 |
+| hideFooter        | 隐藏底部按钮（使用 `footer` 插槽） | `boolean`               | `false`           |
+| hideConfirm       | 隐藏确认按钮                       | `boolean`               | `false`           |
+| hideReset         | 隐藏重置按钮                       | `boolean`               | `false`           |
 | confirmText       | 提交按钮文本                       | `string`                | `'确认'`          |
 | resetText         | 重置按钮文本                       | `string`                | `'重置'`          |
+
+### 事件
+
+| 事件名          | 说明             | 回调参数                |
+| --------------- | ---------------- | ----------------------- |
+| submit          | 表单提交事件     | `(formData: T) => void` |
+| update:formData | 表单数据更新事件 | `(formData: T) => void` |
+
+### 插槽
+
+| 插槽名 | 说明                                                     |
+| ------ | -------------------------------------------------------- |
+| footer | 自定义底部区域；提供后会替代默认的确认/重置按钮 FormItem |
+
+### 校验与提交
+
+- 提交按钮会先触发 Ant Design Vue Form 的 `validate()`，校验通过后才触发 `onSubmit(getFormData())`
+- 列定义中的 `rules` 会合并到 Form 的 `rules`，支持 `MaybeRefOrGetter`
+- 可通过 `internalFormProps` 配置 `scrollToFirstError`、`onFinishFailed` 等原生能力
+- 存在通过 `useFormPending()` 登记的进行中任务时，提交会被拦截并弹出 warning 提示（文案取 locale 的 `form.pending`）
 
 ## 表单列扩展属性
 

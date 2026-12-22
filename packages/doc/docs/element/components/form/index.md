@@ -31,18 +31,29 @@ import ColumnStyle from "./column-style.vue";
 
 FtEleForm 组件继承了 @ftjs/core 的表单属性，并扩展了 Element Plus 特有的属性：
 
-| 属性名            | 说明                                     | 类型                   | 默认值            |
-| ----------------- | ---------------------------------------- | ---------------------- | ----------------- |
-| formData          | 表单数据（v-model:formData）             | `T`                    | 根据`columns`生成 |
-| columns           | 表单列定义                               | `FtEleFormColumn<T>[]` | -                 |
-| labelMode         | 标签布局模式，`'default'` / `'floating'` | `FormLabelMode`        | `'default'`       |
-| internalFormProps | Element Plus Form 组件的原生属性         | `FormProps`            | -                 |
-| width             | 表单宽度                                 | `string`               | -                 |
-| hideFooter        | 隐藏底部按钮                             | `boolean`              | `false`           |
-| hideConfirm       | 隐藏提交按钮                             | `boolean`              | `false`           |
-| hideReset         | 隐藏重置按钮                             | `boolean`              | `false`           |
-| confirmText       | 提交按钮文本                             | `string`               | `'确认'`          |
-| resetText         | 重置按钮文本                             | `string`               | `'重置'`          |
+| 属性名            | 说明                                     | 类型                    | 默认值            |
+| ----------------- | ---------------------------------------- | ----------------------- | ----------------- |
+| formData          | 表单数据（v-model:formData）             | `T`                     | 根据`columns`生成 |
+| columns           | 表单列定义                               | `FtEleFormColumn<T>[]`  | -                 |
+| isView            | 是否查看模式                             | `boolean`               | `false`           |
+| cache             | 表单配置缓存标识（用于搜索表单）         | `string`                | -                 |
+| onSubmit          | 提交处理函数                             | `(formData: T) => void` | -                 |
+| labelMode         | 标签布局模式，`'default'` / `'floating'` | `FormLabelMode`         | `'default'`       |
+| internalFormProps | Element Plus Form 组件的原生属性         | `FormProps`             | -                 |
+| width             | 表单宽度                                 | `string`                | -                 |
+| hideFooter        | 隐藏底部按钮                             | `boolean`               | `false`           |
+| hideConfirm       | 隐藏提交按钮                             | `boolean`               | `false`           |
+| hideReset         | 隐藏重置按钮                             | `boolean`               | `false`           |
+| confirmText       | 提交按钮文本                             | `string`                | `'确认'`          |
+| resetText         | 重置按钮文本                             | `string`                | `'重置'`          |
+
+`internalFormProps` 会合并默认的 `labelWidth: 100`；`labelMode="floating"` 时会强制合并 `labelPosition: "top"` 以配合绝对定位的标签。
+
+### 插槽
+
+| 插槽名 | 说明                                                  |
+| ------ | ----------------------------------------------------- |
+| footer | 自定义底部区域；提供后会替代默认的确认/重置按钮表单项 |
 
 ## 浮动标签布局
 
@@ -56,6 +67,8 @@ FtEleForm 组件继承了 @ftjs/core 的表单属性，并扩展了 Element Plus
 - 输入框、选择器、日期/时间选择器、数字输入框、输入标签等都支持浮动标签
 - `checkbox`、`radio`、`switch`、`slider`、`rate`、`color-picker` 这类没有输入框承载标签的控件，标签定位在其他组件相同的位置（左上角），只是没有边框
 - 查看态（`isView`）下自动回退为普通标签展示
+- 浮动布局下组件会强制使用 `labelPosition: "top"`，并给表单容器增加 `padding-top: 8px` 给第一行浮起的标签留出空间
+- 缺值判断支持 `fields` / `valueGetter` 后的值：`0`、`false` 视为有值，空数组视为无值
 - 缺口遮罩覆盖标签处的顶边及其附近抗锯齿边缘，颜色默认取 `--el-bg-color`（白色页面）；容器不是白色背景时，在容器上覆盖 `--ft-ele-floating-label-bg` 为容器背景色，缺口才能和周围背景融合
 
 ## 表单列扩展属性
@@ -111,20 +124,29 @@ const columns = [
 
 ## 自定义组件
 
-与 @ftjs/antd、@ftjs/tdesign 一致，可以通过 `defineFormItem` + `registerForm` 注册自定义表单组件：
+与 @ftjs/antd、@ftjs/tdesign 一致，可以通过 `defineFormItem` + `registerForm` 注册自定义表单组件，并扩展 `RegisterColumnMap` 获得类型提示：
 
 ```tsx
+import { Refs, useFormItem, getField } from "@ftjs/core";
 import {
   defineFormItem,
   registerForm,
+  FtEleFormItem,
   type EleColumnBase,
 } from "@ftjs/element";
-import { ElFormItem, ElInput } from "element-plus";
-import { useFormItem, getField } from "@ftjs/core";
+import { ElInput, type InputProps } from "element-plus";
+import { toValue } from "vue";
 
 interface FtFormColumnCustom<T extends Record<string, any>>
   extends EleColumnBase<T> {
   type: "custom";
+  props?: Refs<InputProps>;
+}
+
+declare module "@ftjs/element" {
+  export interface RegisterColumnMap<FormData extends Record<string, any>> {
+    custom: FtFormColumnCustom<FormData>;
+  }
 }
 
 registerForm(
@@ -132,16 +154,23 @@ registerForm(
   defineFormItem<FtFormColumnCustom<any>>(props => {
     const { valueComputed } = useFormItem({ props });
     return () => (
-      <ElFormItem
-        label={props.column.title as string}
+      <FtEleFormItem
+        label={toValue(props.column.title)}
         prop={getField(props.column)}
+        extra={toValue(props.column.extra)}
       >
-        <ElInput v-model={valueComputed.value} />
-      </ElFormItem>
+        {props.isView ? (
+          <div>{valueComputed.value}</div>
+        ) : (
+          <ElInput v-model={valueComputed.value} {...props.unrefsProps} />
+        )}
+      </FtEleFormItem>
     );
   }),
 );
 ```
+
+更完整的说明与其他适配器的写法请参考 [自定义表单组件](/guide/core/custom-component)。
 
 ## 进行中任务与提交拦截（pending）
 
@@ -187,24 +216,18 @@ async function upload() {
 | validate       | 校验表单，返回 `'valid' \| 'invalid' \| 'pending'`；pending 时自动提示 | -            | `Promise<FtFormValidateResult>` |
 | submit         | 校验通过后执行 `onSubmit`（与内置提交按钮一致）                        | -            | `Promise<void>`                 |
 
-## 组件类型
+## 事件
 
-| 类型            | 说明       | 对应组件                                                                   |
-| --------------- | ---------- | -------------------------------------------------------------------------- |
-| `auto-complete` | 自动补全   | [Autocomplete](https://element-plus.org/zh-CN/component/autocomplete.html) |
-| `cascader`      | 级联选择   | [Cascader](https://element-plus.org/zh-CN/component/cascader.html)         |
-| `checkbox`      | 复选框     | [Checkbox](https://element-plus.org/zh-CN/component/checkbox.html)         |
-| `color-picker`  | 颜色选择器 | [ColorPicker](https://element-plus.org/zh-CN/component/color-picker.html)  |
-| `date-picker`   | 日期选择器 | [DatePicker](https://element-plus.org/zh-CN/component/date-picker.html)    |
-| `input`         | 输入框     | [Input](https://element-plus.org/zh-CN/component/input.html)               |
-| `input-number`  | 数字输入框 | [InputNumber](https://element-plus.org/zh-CN/component/input-number.html)  |
-| `input-tag`     | 输入标签   | [InputTag](https://element-plus.org/zh-CN/component/input-tag.html)        |
-| `mention`       | 提及       | [Mention](https://element-plus.org/zh-CN/component/mention.html)           |
-| `radio`         | 单选框     | [Radio](https://element-plus.org/zh-CN/component/radio.html)               |
-| `rate`          | 评分       | [Rate](https://element-plus.org/zh-CN/component/rate.html)                 |
-| `select`        | 选择器     | [SelectV2](https://element-plus.org/zh-CN/component/select-v2.html)        |
-| `slider`        | 滑块       | [Slider](https://element-plus.org/zh-CN/component/slider.html)             |
-| `switch`        | 开关       | [Switch](https://element-plus.org/zh-CN/component/switch.html)             |
-| `time-picker`   | 时间选择器 | [TimePicker](https://element-plus.org/zh-CN/component/time-picker.html)    |
-| `time-select`   | 时间选择   | [TimeSelect](https://element-plus.org/zh-CN/component/time-select.html)    |
-| `tree-select`   | 树形选择   | [TreeSelect](https://element-plus.org/zh-CN/component/tree-select.html)    |
+| 事件名          | 说明             | 回调参数                |
+| --------------- | ---------------- | ----------------------- |
+| submit          | 表单提交事件     | `(formData: T) => void` |
+| update:formData | 表单数据更新事件 | `(formData: T) => void` |
+
+### 提交说明
+
+- 点击确认按钮或调用实例方法 `submit()` 时，先通过 `validate()` 校验；校验通过后执行 `onSubmit(getFormData())`
+- 校验失败时不会触发 `onSubmit`
+- 存在进行中的 async 任务（`useFormPending`）时会通过 `ElMessage.warning` 提示并拦截提交
+- 重置按钮会调用 `resetToDefault()` 并清除校验状态（`clearValidate()`）
+
+<!--@include: ../shared/form-types.md-->

@@ -2,6 +2,7 @@ import { defineConfig } from "vitepress";
 import vueJsx from "@vitejs/plugin-vue-jsx";
 import { tabsMarkdownPlugin } from "vitepress-plugin-tabs";
 import { npmCommandsMarkdownPlugin } from "vitepress-plugin-npm-commands";
+import llmstxt from "vitepress-plugin-llms";
 import { fileURLToPath } from "url";
 import path from "path";
 
@@ -9,7 +10,7 @@ const __dirname = fileURLToPath(import.meta.url);
 
 export default defineConfig({
   vite: {
-    plugins: [vueJsx()],
+    plugins: [vueJsx(), llmstxt()],
     resolve: {
       alias: {
         "@ftjs/antd": path.resolve(__dirname, "../../../../antd/src/index.ts"),
@@ -51,7 +52,10 @@ export default defineConfig({
       "/guide/": [
         {
           text: "开始",
-          items: [{ text: "快速开始", link: "/guide/getting-started" }],
+          items: [
+            { text: "快速开始", link: "/guide/getting-started" },
+            { text: "适配器对比", link: "/guide/adapter-comparison" },
+          ],
         },
         {
           text: "Core",
@@ -63,8 +67,32 @@ export default defineConfig({
               link: "/guide/core/form/props",
             },
             {
+              text: "字段联动与监听",
+              link: "/guide/core/form/control",
+            },
+            {
+              text: "校验与提交",
+              link: "/guide/core/form/validation",
+            },
+            {
+              text: "数据与默认值",
+              link: "/guide/core/form/data",
+            },
+            {
               text: "Table Props",
               link: "/guide/core/table/props",
+            },
+            {
+              text: "表格使用指南",
+              link: "/guide/core/table/usage",
+            },
+            {
+              text: "自定义表单组件",
+              link: "/guide/core/custom-component",
+            },
+            {
+              text: "国际化",
+              link: "/guide/core/locale",
             },
           ],
         },
@@ -78,6 +106,10 @@ export default defineConfig({
             {
               text: "element 示例",
               link: "/element/examples/custom-upload/",
+            },
+            {
+              text: "tdesign 示例",
+              link: "/tdesign/examples/custom-upload/",
             },
           ],
         },
@@ -127,6 +159,14 @@ export default defineConfig({
               link: "/antd/examples/is-view/",
             },
             {
+              text: "字段联动",
+              link: "/antd/examples/control/",
+            },
+            {
+              text: "校验与提交",
+              link: "/antd/examples/validation/",
+            },
+            {
               text: "图片上传",
               link: "/antd/examples/upload/",
             },
@@ -142,6 +182,14 @@ export default defineConfig({
               text: "多字段拆分",
               link: "/antd/examples/fields/",
             },
+            {
+              text: "自定义表单项",
+              link: "/antd/examples/custom-field/",
+            },
+            {
+              text: "自定义组件注册",
+              link: "/antd/components/custom/",
+            },
           ],
         },
         {
@@ -154,6 +202,14 @@ export default defineConfig({
             {
               text: "表格表头分组",
               link: "/antd/examples/vxe-table-header-group/",
+            },
+            {
+              text: "表格搜索与分页",
+              link: "/antd/examples/vxe-table-search/",
+            },
+            {
+              text: "表格自定义插槽",
+              link: "/antd/examples/vxe-table-slot/",
             },
           ],
         },
@@ -168,7 +224,7 @@ export default defineConfig({
           items: [
             { text: "FtTdForm", link: "/tdesign/components/form/" },
             {
-              text: "FtTdSearchForm",
+              text: "FtTdFormSearch",
               link: "/tdesign/components/form-search/",
             },
           ],
@@ -176,6 +232,42 @@ export default defineConfig({
         {
           text: "示例",
           items: [
+            {
+              text: "国际化",
+              link: "/tdesign/examples/locale/",
+            },
+            {
+              text: "恢复默认值",
+              link: "/tdesign/examples/reset-to-default/",
+            },
+            {
+              text: "查看视图",
+              link: "/tdesign/examples/is-view/",
+            },
+            {
+              text: "字段联动",
+              link: "/tdesign/examples/control/",
+            },
+            {
+              text: "校验与提交",
+              link: "/tdesign/examples/validation/",
+            },
+            {
+              text: "格式化表单结果",
+              link: "/tdesign/examples/format-get-form-data/",
+            },
+            {
+              text: "自定义查看/编辑",
+              link: "/tdesign/examples/custom-render/",
+            },
+            {
+              text: "多字段拆分",
+              link: "/tdesign/examples/fields/",
+            },
+            {
+              text: "搜索表单与配置",
+              link: "/tdesign/examples/search-form/",
+            },
             {
               text: "自定义组件 Upload",
               link: "/tdesign/examples/custom-upload/",
@@ -205,11 +297,72 @@ export default defineConfig({
           ],
         },
         {
-          text: "示例",
+          text: "表单示例",
           items: [
+            {
+              text: "浮动标签",
+              link: "/element/examples/floating-label/",
+            },
+            {
+              text: "国际化",
+              link: "/element/examples/locale/",
+            },
+            {
+              text: "恢复默认值",
+              link: "/element/examples/reset-to-default/",
+            },
+            {
+              text: "查看视图",
+              link: "/element/examples/is-view/",
+            },
+            {
+              text: "字段联动",
+              link: "/element/examples/control/",
+            },
+            {
+              text: "校验与提交",
+              link: "/element/examples/validation/",
+            },
+            {
+              text: "格式化表单结果",
+              link: "/element/examples/format-get-form-data/",
+            },
+            {
+              text: "自定义查看/编辑",
+              link: "/element/examples/custom-render/",
+            },
+            {
+              text: "多字段拆分",
+              link: "/element/examples/fields/",
+            },
+            {
+              text: "自定义表单项",
+              link: "/element/examples/custom-field/",
+            },
             {
               text: "自定义组件 Upload",
               link: "/element/examples/custom-upload/",
+            },
+          ],
+        },
+        {
+          text: "表格示例",
+          items: [
+            {
+              text: "表格编辑和校验",
+              link: "/element/examples/table-edit/",
+            },
+            {
+              text: "表格表头分组",
+              link: "/element/examples/table-header-group/",
+            },
+            {
+              text: "表格搜索与分页",
+              link: "/element/examples/table-search/",
+            },
+            {
+              text: "表格自定义插槽",
+              link: "/element/examples/table-slot/",
             },
           ],
         },

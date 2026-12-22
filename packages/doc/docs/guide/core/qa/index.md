@@ -47,7 +47,7 @@ export interface FtFormColumnInput<T extends Record<string, any>>
   };
 }
 
-export default defineFormComponent<FtFormColumnInput<any>>(props => {
+export default defineFormItem<FtFormColumnInput<any>>(props => {
   const { valueComputed, slots } = useFormItem({ props });
 
   return () => {
@@ -68,14 +68,14 @@ const column = {
   fields: ["a", "_", "b"],
   valueGetter(list) {
     // 默认 [undefined, undefined, undefined]
-    const arr = list?.forEach(v => {
+    list?.forEach(v => {
       if (v == null) {
         // ...
       }
       // ...
     });
     // 其他业务逻辑
-    return arr;
+    return list;
   },
 };
 ```
@@ -90,3 +90,34 @@ valueComputed.value = [1, 2];
 // 不生效
 valueComputed.value[0] = 1;
 ```
+
+## getFormData 与 formData 有什么区别？
+
+- `formData`（`v-model:formData`）是表单内部完整数据，可能包含被隐藏列的值
+- `getFormData()` 只收集当前**可见列**的字段，并按列定义的 `fields` 规则和 `formatGetFormData` 格式化后返回
+- 提交表单（点击确认按钮 / 调用 `submit()`）时传给 `onSubmit` 的是 `getFormData()` 的结果
+
+## 如何让字段在隐藏后再次显示？
+
+- `hide` 控制列是否渲染；`control` 控制联动显隐
+- 调用 `setFormData` 覆盖表单值时，命中的受控/隐藏字段会被自动重新显示
+- 搜索表单的列显示状态在传了 `cache` 后可在「配置」弹窗中恢复
+
+## 为什么 `useFormPending` 在表单外调用不生效？
+
+`useFormPending` 通过 Vue `provide / inject` 获取当前 ftjs 表单的 pending 状态。只有在 ftjs 表单组件（`FtAntdForm` / `FtAntdFormSearch` / `FtEleForm` / `FtTdForm` 等）内部的组件中调用才能共享状态；在表单外调用会返回空实现（`isPending` 恒为 `false`），不会报错。
+
+## 如何在业务代码中手动触发表单提交 / 校验？
+
+通过组件实例方法：
+
+```ts
+const formRef = useTemplateRef("form");
+
+const result = await formRef.value?.validate();
+// result: "valid" | "invalid" | "pending"
+
+await formRef.value?.submit();
+```
+
+`submit()` 与内置提交按钮走同一路径：pending 时拦截并提示，校验通过后执行 `onSubmit(getFormData())`。

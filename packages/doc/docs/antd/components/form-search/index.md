@@ -30,8 +30,24 @@ FtAntdFormSearch 组件继承了 @ftjs/core 的表单属性，并扩展了 Ant D
 | ----------------- | ---------------------------------- | ----------------------- | ----------------- |
 | formData          | 表单数据（v-model:formData）       | `T`                     | 根据`columns`生成 |
 | columns           | 表单列定义                         | `FtAntdFormColumn<T>[]` | -                 |
+| isView            | 是否查看模式                       | `boolean`               | `false`           |
 | cache             | 表单配置缓存标识                   | `string`                | -                 |
+| onSubmit          | 提交处理函数                       | `(formData: T) => void` | -                 |
+| loading           | 查询按钮 loading 状态              | `boolean`               | -                 |
+| modalZIndex       | 配置弹窗的 z-index                 | `number`                | -                 |
 | internalFormProps | Ant Design Vue Form 组件的原生属性 | `FormProps`             | -                 |
+
+搜索表单采用 `inline` 布局，默认 `labelCol` 宽度 `100px`，控件宽度通过 CSS 变量 `--ft-form-control-width` 控制（默认 `200px`，按钮区域为 `220px`）。
+
+### 筛选项配置（cache）
+
+传入 `cache` 后会在「配置」按钮上显示隐藏项数量的 `Badge`，点击打开配置弹窗，支持：
+
+- 勾选/取消勾选筛选项的显示（顶部「全选」可一键全选）
+- 拖拽调整筛选项顺序
+- 「重置」恢复列默认显隐与排序，「保存」写入缓存并立即生效
+
+配置通过 `@ftjs/core` 的 `localStorage` 缓存持久化；未传 `cache` 时不显示配置按钮，也不缓存配置。
 
 ## 设置单个搜索项的样式
 
@@ -65,6 +81,8 @@ const columns = [
 | resetToDefault | 重置表单到默认值                                                       | -            | `Promise<void>`                 |
 | setFormData    | 直接替换当前表单值                                                     | `Partial<T>` | `Promise<void>`                 |
 | setAsDefault   | 将当前值设为默认值                                                     | `[FormData]` | `void`                          |
+| formInstance   | ant-design-vue 表单实例                                                | -            | `FormInstance`                  |
+| formData       | 当前搜索表单数据（响应式引用）                                         | -            | `ComputedRef<T>`                |
 | isPending      | 是否存在进行中的异步任务（如上传）                                     | -            | `boolean`                       |
 | validate       | 校验表单，返回 `'valid' \| 'invalid' \| 'pending'`；pending 时自动提示 | -            | `Promise<FtFormValidateResult>` |
 | submit         | 校验通过后执行 `onSubmit`（与内置提交按钮一致）                        | -            | `Promise<void>`                 |

@@ -8,7 +8,7 @@ interface FormData {
   };
   startTime?: string;
   endTime?: string;
-  control: string;
+  control: number;
   control2: string;
   control3: string;
 }
@@ -78,11 +78,8 @@ const columns: FtAntdFormProps<FormData>["columns"] = [
     type: "input",
     title: "自控字段",
     field: "control3",
-    // 可以设置默认值
-    hide() {
-      // 这里是一个 vue computed getter 函数，返回值为 true 时，字段会隐藏
-      return Math.random() > 0.5;
-    },
+    // 根据表单数据动态隐藏：选择 3 时隐藏自身
+    hide: form => form.control === 3,
     // 也可以是普通的布尔值
     // hide: true,
   },

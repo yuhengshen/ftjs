@@ -28,6 +28,7 @@ import { FtEleVxeTable } from "@ftjs/element/vxe-table";
 `vxe-table` 与 Element Plus 相互独立，主题变量是 `--vxe-ui-*`（Element 是 `--el-*`）。
 
 如果只想用表单，只从 `@ftjs/element` 导入即可，不会解析 vxe 依赖。
+
 :::
 
 ## 基本用法
@@ -47,27 +48,49 @@ import Table from "./demo.vue";
 == 代码
 
 <<< ./demo.vue
-
 :::
 
 ## 组件属性
 
-| 属性名             | 说明                                 | 类型                                       | 默认值  |
-| ------------------ | ------------------------------------ | ------------------------------------------ | ------- |
-| columns            | 表格列定义                           | `FtEleVxeTableProps<T, S>["columns"]`      | `[]`    |
-| searchColumns      | 额外的搜索条件                       | `FtEleFormColumn<S>[]`                     | `[]`    |
-| tableData          | 表格数据（v-model:tableData）        | `T[]`                                      | `[]`    |
-| total              | 数据总数                             | `number`                                   | `0`     |
-| loading            | 加载状态                             | `boolean`                                  | `false` |
-| defaultPageSize    | 默认每页条数                         | `number`                                   | `20`    |
-| keyField           | 行数据的唯一标识字段                 | `string`                                   | `'id'`  |
-| cache              | 搜索条件缓存标识，同时作为 vxe 的 id | `string`                                   | -       |
-| initSearch         | 是否初始化搜索                       | `boolean`                                  | `true`  |
-| autoHeight         | 是否自适应高度                       | `boolean`                                  | `true`  |
-| minHeight          | 最小高度                             | `number`                                   | `310`   |
-| hidePagination     | 是否隐藏分页                         | `boolean`                                  | `false` |
-| internalTableProps | VxeGrid 原生属性                     | `InternalVxeTableProps<T>`                 | -       |
-| internalFormProps  | 搜索表单原生属性                     | `Omit<FtEleFormSearchProps<S>, "columns">` | -       |
+| 属性名             | 说明                                         | 类型                                                         | 默认值      |
+| ------------------ | -------------------------------------------- | ------------------------------------------------------------ | ----------- |
+| columns            | 表格列定义                                   | `FtEleVxeTableProps<T, S>["columns"]`                        | `[]`        |
+| searchColumns      | 额外的搜索条件                               | `FtEleFormColumn<S>[]`                                       | `[]`        |
+| tableData          | 表格数据（v-model:tableData）                | `T[]`                                                        | `[]`        |
+| total              | 数据总数                                     | `number`                                                     | `0`         |
+| loading            | 加载状态（同时传给搜索表单）                 | `boolean`                                                    | `false`     |
+| defaultPageSize    | 默认每页条数                                 | `number`                                                     | `20`        |
+| keyField           | 行数据的唯一标识字段                         | `string`                                                     | 由 vxe 维护 |
+| cache              | 搜索条件与列配置缓存标识，同时作为 vxe 的 id | `string`                                                     | -           |
+| initSearch         | 是否在 mounted 时触发一次 `search(init)`     | `boolean`                                                    | `true`      |
+| autoHeight         | 是否自适应高度                               | `boolean`                                                    | `true`      |
+| minHeight          | 最小高度                                     | `number`                                                     | `310`       |
+| hidePagination     | 是否隐藏分页                                 | `boolean`                                                    | `false`     |
+| internalTableProps | VxeGrid 原生属性                             | `InternalVxeTableProps<T>`                                   | -           |
+| internalFormProps  | 搜索表单原生属性                             | `Omit<FtEleFormSearchProps<S>, "columns">`                   | -           |
+| onSearch           | 搜索事件（`@search`）                        | `({ trigger: "init" \| "refresh" \| "pagination" }) => void` | -           |
+
+### 内置 VXE 默认配置
+
+`internalTableProps` 会与以下默认值合并（传入的同名字段可覆盖）：
+
+| 配置项          | 默认值                                                                                                                                           |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `columnConfig`  | `{ resizable: true }`                                                                                                                            |
+| `toolbarConfig` | `{ custom: true, zoom: true }`（工具栏默认显示，含列设置与全屏）                                                                                 |
+| `customConfig`  | `{ storage: true, enabled: cache != null }`                                                                                                      |
+| `rowConfig`     | `{ keyField: keyField }`                                                                                                                         |
+| `editConfig`    | 仅当存在 `edit` 或 `slots.edit`（含分组子列）时启用：`mode: "row"`、`showStatus: true`、`trigger: "manual"`、`autoClear: false`、`autoPos: true` |
+| `editRules`     | 由 `createEditRules` 自动收集各叶子列的 `edit.rules`                                                                                             |
+
+表格默认开启 `border`、`show-overflow`，并向 vxe 透传 `loading`、`data`、`minHeight`、`id: cache`、编辑时的 `keep-source` 以及 `$attrs`。
+
+### 单元格与分组表头
+
+- 列配置继承 [@ftjs/core 的表格列定义](/guide/core/table/props) 与 vxe 的 `VxeGridPropTypes.Column`
+- 自动补充 `minWidth: 120`、`align: "center"`（可被列配置覆盖）
+- `children` 递归处理，有子列的父级只是表头分组，不会生成编辑单元
+- 支持 `fixed` 冻结列、`sortable` 排序、`formatter`、`slots`（`default` / `header` / `edit`）
 
 ## 表格列配置
 
@@ -135,6 +158,7 @@ vxe-table 的 `fixed` 只接受 `'left'` 或 `'right'`。
 
 ::: tip 冻结列有渲染成本
 冻结列会让 vxe 额外同步左右区域的滚动位置。列数很多时，「冻结列 + 横向滚动」仍有开销，建议只冻结最必要的列。
+
 :::
 
 ## 行内编辑
@@ -185,9 +209,35 @@ edit: {
 }
 ```
 
+::: tip 编辑字段与校验规则
+
+- `edit.field` 与列 `field` 不同时，`createEditRules` 会把规则重定向到实际的编辑字段上：自定义 `validator` 读取重映射后的 `cellValue` / `field`；vxe 内置规则（`required` / `min` / `max` / `pattern` / `type`）会复刻判断逻辑校验编辑字段的值
+- 规则支持响应式：`rules` 类型为 `MaybeRefOrGetter<ValidatorRule[]>`，变化时自动更新到 vxe 的 `editRules`
+- 分组表头内叶子列的规则会递归收集；父级分组列不产生编辑单元
+- 校验规则按 `column.field` 作为 key 注册，因此 `info` 与 `info.name` 同时配置规则不会互相覆盖
+
+:::
+
 内置编辑组件（均为 Element Plus 组件）：
 
 `input` / `input-number` / `input-tag` / `select` / `auto-complete` / `cascader` / `checkbox` / `radio` / `switch` / `slider` / `rate` / `date-picker` / `time-picker` / `time-select` / `tree-select` / `color-picker` / `mention`
+
+::: tip 双向绑定
+除 `switch`（Element Plus 的 `ElSwitch` 使用 `modelValue`）外，其余内置编辑器均使用 `modelValue` 双向绑定；组件通过 `unrefs` 解包 `props` 后透传，并强制设置 `style="width: 100%"`。
+
+:::
+
+### 注册编辑组件类型
+
+通过声明合并扩展 `RegisterEditMap` 即可让 `edit` 获得自定义类型的提示：
+
+```ts
+declare module "@ftjs/element/vxe-table" {
+  export interface RegisterEditMap<T extends Record<string, any>> {
+    avatar: EditConfig<"avatar", { src?: string }, T>;
+  }
+}
+```
 
 ### 自定义编辑组件
 
@@ -225,6 +275,7 @@ await grid?.revertData(row);
 
 ::: tip 分组内的编辑
 `children` 里的叶子列可以正常配置 `edit`，校验规则会自动收集到 vxe 的 `editRules`。分组父列本身不产生编辑单元。
+
 :::
 
 ## 事件
@@ -233,18 +284,31 @@ await grid?.revertData(row);
 | ------ | -------- | ---------------------------------------------------- |
 | search | 搜索事件 | `({ trigger: 'init' \| 'refresh' \| 'pagination' })` |
 
+触发时机：
+
+- `init`：组件 mounted 且 `initSearch` 为 `true` 时触发
+- `refresh`：搜索表单提交（`@submit`）或调用实例方法 `refresh()` 时触发
+- `pagination`：分页器页码 / 每页条数变化时触发
+
 vxe 的原生事件（`cell-click`、`sort-change`、`edit-closed` 等）可通过 `$attrs` 透传。
 
 ## 实例方法
 
-| 方法名        | 说明                   | 参数         | 返回值                 |
-| ------------- | ---------------------- | ------------ | ---------------------- |
-| refresh       | 刷新表格（会重置分页） | -            | `Promise<void>`        |
-| getPagination | 获取当前分页信息       | -            | `{ page, pageSize }`   |
-| getSearchInfo | 获取当前搜索条件       | -            | `S`                    |
-| setFormData   | 设置搜索表单值         | `Partial<S>` | `Promise<void>`        |
-| searchRef     | 搜索表单实例           | -            | `FtEleFormSearch 实例` |
-| gridRef       | VxeGrid 实例           | -            | `VxeGridInstance`      |
+| 方法名        | 说明                                              | 参数         | 返回值                       |
+| ------------- | ------------------------------------------------- | ------------ | ---------------------------- |
+| refresh       | 刷新表格（重置页码为 1 并触发 `search(refresh)`） | -            | `Promise<void>`              |
+| getPagination | 获取当前分页信息                                  | -            | `{ page, pageSize }`         |
+| getSearchInfo | 获取当前搜索条件                                  | -            | `S`                          |
+| setFormData   | 设置搜索表单值                                    | `Partial<S>` | `Promise<void>`              |
+| searchRef     | 搜索表单实例                                      | -            | `FtEleFormSearchInstance<S>` |
+| gridRef       | VxeGrid 实例                                      | -            | `VxeGridInstance<T>`         |
+
+### 分页行为
+
+- 默认显示分页：左侧通过 locale 的 `table.paginationTotal` 显示总条数（`total > 0` 时），右侧为 `ElPagination`（`size="small"`、`background`，布局 `sizes, prev, pager, next, jumper`，页容量选项 `[10, 20, 50, 100]`）
+- 页码变化触发 `search({ trigger: "pagination" })`
+- 页容量变化时若当前页不在第 1 页，会先重置页码并抑制这次由页码变化产生的重复 `search`
+- `hidePagination` 为 `true` 时隐藏默认分页区域（仍可通过 `#pager` 插槽自定义）
 
 ## 插槽
 

@@ -8,9 +8,34 @@ import path from "path";
 
 const __dirname = fileURLToPath(import.meta.url);
 
+const adapterPrefixes: Record<string, string> = {
+  "/antd/": "@ftjs/antd",
+  "/tdesign/": "@ftjs/tdesign",
+  "/element/": "@ftjs/element",
+};
+
 export default defineConfig({
+  srcExclude: ["**/shared/*.md"],
   vite: {
-    plugins: [vueJsx(), llmstxt()],
+    plugins: [
+      vueJsx(),
+      llmstxt({
+        sidebar: sidebar => {
+          if (!sidebar || Array.isArray(sidebar)) return sidebar;
+          return Object.entries(sidebar).flatMap(([prefix, sections]) => {
+            const adapter = adapterPrefixes[prefix];
+            if (!adapter) return sections;
+            const items = Array.isArray(sections) ? sections : sections.items;
+            const base = Array.isArray(sections) ? undefined : sections.base;
+            return items.map(section => ({
+              ...section,
+              ...(base ? { base } : {}),
+              text: section.text ? `${adapter} ${section.text}` : adapter,
+            }));
+          });
+        },
+      }),
+    ],
     resolve: {
       alias: {
         "@ftjs/antd": path.resolve(__dirname, "../../../../antd/src/index.ts"),

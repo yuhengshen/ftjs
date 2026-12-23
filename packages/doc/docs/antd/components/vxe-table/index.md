@@ -47,7 +47,8 @@ FtVxeTable 组件继承了 @ftjs/core 的表格属性，并扩展了 VXE-Table �
 ### 布局
 
 - 外层容器为 `flex-direction: column`，宽度 `100%`，与搜索表单间距 `10px`
-- `autoHeight` 默认开启：容器 `flex: 1; height: 100%; min-height: 0`，表格高度 `100%`；可通过 `minHeight` 控制最小高度
+- `autoHeight` 默认开启：容器 `flex: 1; height: 100%; min-height: 0; overflow-y: auto`，表格容器 `flex: 1; min-height: minHeight`，表格高度 `100%`
+- 正常窗口下表格占满剩余高度；窗口高度不足或搜索条件增多时表格保持 `minHeight`，由外层容器纵向滚动查看，不再压缩裁切表格
 - 关闭 `autoHeight` 时不设置固定高度，由 vxe 的 `minHeight` 决定高度
 - 当存在搜索列时，搜索表单下方会渲染一条 Ant Design 的虚线 `Divider`
 

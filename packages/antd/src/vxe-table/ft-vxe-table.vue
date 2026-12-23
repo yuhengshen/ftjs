@@ -189,10 +189,13 @@ if (props.autoHeight) {
     flex: "1",
     minHeight: 0,
     height: "100%",
+    // 高度不足时由外层容器滚动，避免搜索表单和表格被压缩裁切
+    overflowY: "auto",
   };
   tableStyle = {
     flex: "1",
-    minHeight: 0,
+    // 最小高度与 vxe 的 minHeight 保持一致，高度不足时不再压缩表格区域
+    minHeight: `${props.minHeight}px`,
   };
   height = "100%";
 }

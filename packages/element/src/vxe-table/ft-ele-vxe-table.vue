@@ -226,6 +226,8 @@ const containerStyle = computed<CSSProperties>(() => {
     flex: "1",
     minHeight: 0,
     height: "100%",
+    // 高度不足时由外层容器滚动，避免搜索表单和表格被压缩裁切
+    overflowY: "auto",
   };
 });
 
@@ -234,10 +236,11 @@ const containerStyle = computed<CSSProperties>(() => {
  *
  * VxeGrid 在 height 为百分比时要求父级有确定高度：
  * autoHeight 下由 flex 撑开，非 autoHeight 下不设置高度，由 vxe 的 min-height 控制。
+ * 最小高度与 vxe 的 minHeight 保持一致，高度不足时不再压缩表格区域。
  */
 const tableStyle = computed<CSSProperties | undefined>(() => {
   if (!props.autoHeight) return undefined;
-  return { flex: "1", minHeight: 0 };
+  return { flex: "1", minHeight: `${props.minHeight}px` };
 });
 
 const tableHeight = computed(() =>

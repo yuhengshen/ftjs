@@ -305,4 +305,20 @@ describe("FtEleVxeTable", () => {
     const grid = wrapper.findComponent({ name: "VxeGrid" });
     expect((grid.props("customConfig") as any)?.enabled).toBe(false);
   });
+
+  it("autoHeight 下表格容器保留 minHeight，高度不足时外层容器可滚动", async () => {
+    const wrapper = mountTable([{ field: "name", title: "姓名", width: 120 }], {
+      autoHeight: true,
+      minHeight: 310,
+    });
+
+    await flush();
+
+    const container = wrapper.element as HTMLElement;
+    expect(container.style.height).toBe("100%");
+    expect(container.style.overflowY).toBe("auto");
+
+    const tableContainer = container.firstElementChild as HTMLElement;
+    expect(tableContainer.style.minHeight).toBe("310px");
+  });
 });

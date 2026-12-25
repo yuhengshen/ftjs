@@ -55,7 +55,7 @@ import FormSearch from "./demo.vue";
 - 组件根节点为 `ElForm`，按钮区包含「配置」（仅 `cache` 时）、「查询」、「重置」
 
 ::: tip 浮动标签
-搜索表单默认使用浮动标签布局（`labelMode="floating"`）：标签在输入框内充当 placeholder，聚焦或有值后浮到输入框左上角并骑在边框线上，输入框保持默认高度，同时避免固定 label 宽度浪费横向空间。浮动布局默认列宽为 `240px`，日期范围输入只占一列（`datetimerange` 需要完整显示日期和时间，仍占两列）；需要传统左侧标签布局时传 `label-mode="default"`（默认列宽 `280px`，日期范围占两列）。
+搜索表单默认使用浮动标签布局（`labelMode="floating"`）：标签在输入框内充当 placeholder，聚焦或有值后浮到输入框左上角并骑在边框线上，输入框保持默认高度，同时避免固定 label 宽度浪费横向空间。（浮动标签样式使用 `@scope`，要求 Chrome / Edge 118+、Safari 17.4+、Firefox 146+）浮动布局默认列宽为 `240px`，日期范围输入只占一列（`datetimerange` 需要完整显示日期和时间，仍占两列）；需要传统左侧标签布局时传 `label-mode="default"`（默认列宽 `280px`，日期范围占两列）。
 :::
 
 ## 设置单个搜索项的布局

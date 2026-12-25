@@ -46,8 +46,8 @@ catalogs:
       specifier: ^9.20.0
       version: 9.21.0
     happy-dom:
-      specifier: ^17.0.2
-      version: 17.1.8
+      specifier: ^20.0.0
+      version: 20.14.6
     prettier:
       specifier: ^3.5.0
       version: 3.5.2
@@ -166,7 +166,7 @@ importers:
         version: 1.11.13
       happy-dom:
         specifier: 'catalog:'
-        version: 17.1.8
+        version: 20.14.6
       typescript:
         specifier: 'catalog:'
         version: 5.8.3
@@ -178,7 +178,7 @@ importers:
         version: 4.5.1(@types/node@22.13.8)(rollup@4.34.9)(typescript@5.8.3)(vite@6.2.0(@types/node@22.13.8)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0))
       vitest:
         specifier: 'catalog:'
-        version: 3.0.7(@types/debug@4.1.13)(@types/node@22.13.8)(@vitest/ui@3.0.7)(happy-dom@17.1.8)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0)
+        version: 3.0.7(@types/debug@4.1.13)(@types/node@22.13.8)(@vitest/ui@3.0.7)(happy-dom@20.14.6)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0)
       vue:
         specifier: 'catalog:'
         version: 3.5.13(typescript@5.8.3)
@@ -211,7 +211,7 @@ importers:
         version: 2.4.6
       happy-dom:
         specifier: 'catalog:'
-        version: 17.1.8
+        version: 20.14.6
       typescript:
         specifier: 'catalog:'
         version: 5.8.3
@@ -223,7 +223,7 @@ importers:
         version: 4.5.1(@types/node@22.13.8)(rollup@4.34.9)(typescript@5.8.3)(vite@6.2.0(@types/node@22.13.8)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0))
       vitest:
         specifier: 'catalog:'
-        version: 3.0.7(@types/debug@4.1.13)(@types/node@22.13.8)(@vitest/ui@3.0.7)(happy-dom@17.1.8)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0)
+        version: 3.0.7(@types/debug@4.1.13)(@types/node@22.13.8)(@vitest/ui@3.0.7)(happy-dom@20.14.6)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0)
       vue:
         specifier: 'catalog:'
         version: 3.5.13(typescript@5.8.3)
@@ -321,7 +321,7 @@ importers:
         version: 2.10.4(vue@3.5.13(typescript@5.8.3))
       happy-dom:
         specifier: 'catalog:'
-        version: 17.1.8
+        version: 20.14.6
       typescript:
         specifier: 'catalog:'
         version: 5.8.3
@@ -336,7 +336,7 @@ importers:
         version: 2.2.2(vite@6.2.0(@types/node@22.13.8)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0))
       vitest:
         specifier: 'catalog:'
-        version: 3.0.7(@types/debug@4.1.13)(@types/node@22.13.8)(@vitest/ui@3.0.7)(happy-dom@17.1.8)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0)
+        version: 3.0.7(@types/debug@4.1.13)(@types/node@22.13.8)(@vitest/ui@3.0.7)(happy-dom@20.14.6)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0)
       vue:
         specifier: 'catalog:'
         version: 3.5.13(typescript@5.8.3)
@@ -372,7 +372,7 @@ importers:
         version: 1.11.13
       happy-dom:
         specifier: 'catalog:'
-        version: 17.1.8
+        version: 20.14.6
       tdesign-icons-vue-next:
         specifier: 'catalog:'
         version: 0.3.5(vue@3.5.13(typescript@5.8.3))
@@ -390,7 +390,7 @@ importers:
         version: 4.5.1(@types/node@22.13.8)(rollup@4.34.9)(typescript@5.8.3)(vite@6.2.0(@types/node@22.13.8)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0))
       vitest:
         specifier: 'catalog:'
-        version: 3.0.7(@types/debug@4.1.13)(@types/node@22.13.8)(@vitest/ui@3.0.7)(happy-dom@17.1.8)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0)
+        version: 3.0.7(@types/debug@4.1.13)(@types/node@22.13.8)(@vitest/ui@3.0.7)(happy-dom@20.14.6)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0)
       vue:
         specifier: 'catalog:'
         version: 3.5.13(typescript@5.8.3)
@@ -1490,6 +1490,12 @@ packages:
   '@types/web-bluetooth@0.0.20':
     resolution: {integrity: sha512-g9gZnnXVq7gM7v3tJCWV/qw7w+KeOlSHAhgF9RytFyifW6AF61hdT2ucrYhPq9hLs5JIryeupHV3qGk95dH9ow==}
 
+  '@types/whatwg-mimetype@3.0.2':
+    resolution: {integrity: sha512-c2AKvDT8ToxLIOUlN51gTiHXflsfIFisS4pO7pDPoKouJCESkhZnEy623gwP9laCy5lnLDAw1vAzu2vM2YLOrA==}
+
+  '@types/ws@8.18.2':
+    resolution: {integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==}
+
   '@typescript-eslint/eslint-plugin@8.30.1':
     resolution: {integrity: sha512-v+VWphxMjn+1t48/jO4t950D6KR8JaJuNXzi33Ve6P8sEmPr5k6CEXjdGwT6+LodVnEa91EQCtwjWNUCPweo+Q==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
@@ -1895,6 +1901,10 @@ packages:
     engines: {node: ^6 || ^7 || ^8 || ^9 || ^10 || ^11 || ^12 || >=13.7}
     hasBin: true
 
+  buffer-image-size@0.6.4:
+    resolution: {integrity: sha512-nEh+kZOPY1w+gcCMobZ6ETUp9WfibndnosbpwB1iJk/8Gt5ZF2bhS6+B6bPYz424KtwsR6Rflc3tCz1/ghX2dQ==}
+    engines: {node: '>=4.0'}
+
   cac@6.7.14:
     resolution: {integrity: sha512-b6Ilus+c3RrdDk+JhLKUAQfzzgLEPy6wcXqS7f/xe1EETvsDP6GORG7SFuOs6cID5YkqchW/LXZbX5bc8j7ZcQ==}
     engines: {node: '>=8'}
@@ -2140,6 +2150,10 @@ packages:
 
   entities@4.5.0:
     resolution: {integrity: sha512-V0hjH4dGPh9Ao5p0MoRY6BVqtwCjhz6vI5LT8AJ55H+4g9/4vbHx1I54fS0XuclLhDHArPQCiMjDxjaL8fPxhw==}
+    engines: {node: '>=0.12'}
+
+  entities@7.0.1:
+    resolution: {integrity: sha512-TWrgLOFUQTH994YUyl1yT4uyavY5nNB5muff+RtWaqNVCAK408b5ZnnbNAUEWLTCpum9w6arT70i1XdQ4UeOPA==}
     engines: {node: '>=0.12'}
 
   env-paths@2.2.1:
@@ -2420,9 +2434,9 @@ packages:
   graphemer@1.4.0:
     resolution: {integrity: sha512-EtKwoO6kxCL9WO5xipiHTZlSzBm7WLT627TqC/uVRd0HKmq8NXyebnNYxDoBi7wt8eTWrUrKXCOVaFq9x1kgag==}
 
-  happy-dom@17.1.8:
-    resolution: {integrity: sha512-Yxbq/FG79z1rhAf/iB6YM8wO2JB/JDQBy99RiLSs+2siEAi5J05x9eW1nnASHZJbpldjJE2KuFLsLZ+AzX/IxA==}
-    engines: {node: '>=18.0.0'}
+  happy-dom@20.14.6:
+    resolution: {integrity: sha512-5DDsf4QmEIlRL6NkCv/fxSjYHHkZceL/IaYQdJc2h3G7DRTEai++VTjbfL0LB9geW2VrA3+vrjF3Efx+OTtX0Q==}
+    engines: {node: '>=20.0.0'}
 
   has-flag@4.0.0:
     resolution: {integrity: sha512-EykJT/Q1KjTWctppgIAgfSO0tKVuZUjhgMr17kqTumMl6Afv3EISleU7qZUzoXDFTAHTDC4NOoG/ZxU3EvlMPQ==}
@@ -3837,10 +3851,6 @@ packages:
   webidl-conversions@3.0.1:
     resolution: {integrity: sha512-2JAn3z8AR6rjK8Sm8orRC0h/bcl/DqL7tRPdGZ4I1CjdF+EaMLmYxBHyXuKL849eucPFhvBoxMsflfOb8kxaeQ==}
 
-  webidl-conversions@7.0.0:
-    resolution: {integrity: sha512-VwddBukDzu71offAQR975unBIGqfKZpM+8ZX6ySk8nYhVoo5CYaZyzt3YBvYtRtO+aoGlqxPg/B87NGVZ/fu6g==}
-    engines: {node: '>=12'}
-
   whatwg-mimetype@3.0.0:
     resolution: {integrity: sha512-nt+N2dzIutVRxARx1nghPKGv1xHikU7HKdfafKkLNLindmPU/ch3U31NOCGGA/dmPcmb1VlofO0vnKAcsm0o/Q==}
     engines: {node: '>=12'}
@@ -3873,6 +3883,18 @@ packages:
   wrap-ansi@9.0.0:
     resolution: {integrity: sha512-G8ura3S+3Z2G+mkgNRq8dqaFZAuxfsxpBB8OCTGRTCtp+l/v9nbFNmCUP1BZMts3G1142MsZfn6eeUKrr4PD1Q==}
     engines: {node: '>=18'}
+
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
+    engines: {node: '>=10.0.0'}
+    peerDependencies:
+      bufferutil: ^4.0.1
+      utf-8-validate: '>=5.0.2'
+    peerDependenciesMeta:
+      bufferutil:
+        optional: true
+      utf-8-validate:
+        optional: true
 
   xe-utils@3.5.14:
     resolution: {integrity: sha512-Xq6mS8dWwHBQsQUEBXcZYSaBV0KnNLoVWd0vRRDI3nKpbNxfs/LSCK0W21g1edLFnXYfKqg7hh5dakr3RtYY0A==}
@@ -5075,6 +5097,12 @@ snapshots:
 
   '@types/web-bluetooth@0.0.20': {}
 
+  '@types/whatwg-mimetype@3.0.2': {}
+
+  '@types/ws@8.18.2':
+    dependencies:
+      '@types/node': 22.13.8
+
   '@typescript-eslint/eslint-plugin@8.30.1(@typescript-eslint/parser@8.30.1(eslint@9.21.0(jiti@2.4.2))(typescript@5.8.3))(eslint@9.21.0(jiti@2.4.2))(typescript@5.8.3)':
     dependencies:
       '@eslint-community/regexpp': 4.12.1
@@ -5198,7 +5226,7 @@ snapshots:
       std-env: 3.8.0
       test-exclude: 7.0.1
       tinyrainbow: 2.0.0
-      vitest: 3.0.7(@types/debug@4.1.13)(@types/node@22.13.8)(@vitest/ui@3.0.7)(happy-dom@17.1.8)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0)
+      vitest: 3.0.7(@types/debug@4.1.13)(@types/node@22.13.8)(@vitest/ui@3.0.7)(happy-dom@20.14.6)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0)
     transitivePeerDependencies:
       - supports-color
 
@@ -5245,7 +5273,7 @@ snapshots:
       sirv: 3.0.1
       tinyglobby: 0.2.12
       tinyrainbow: 2.0.0
-      vitest: 3.0.7(@types/debug@4.1.13)(@types/node@22.13.8)(@vitest/ui@3.0.7)(happy-dom@17.1.8)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0)
+      vitest: 3.0.7(@types/debug@4.1.13)(@types/node@22.13.8)(@vitest/ui@3.0.7)(happy-dom@20.14.6)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0)
 
   '@vitest/utils@3.0.7':
     dependencies:
@@ -5622,6 +5650,10 @@ snapshots:
       node-releases: 2.0.19
       update-browserslist-db: 1.1.3(browserslist@4.24.4)
 
+  buffer-image-size@0.6.4:
+    dependencies:
+      '@types/node': 22.13.8
+
   cac@6.7.14: {}
 
   callsites@3.1.0: {}
@@ -5843,6 +5875,8 @@ snapshots:
       strip-ansi: 6.0.1
 
   entities@4.5.0: {}
+
+  entities@7.0.1: {}
 
   env-paths@2.2.1: {}
 
@@ -6179,10 +6213,18 @@ snapshots:
 
   graphemer@1.4.0: {}
 
-  happy-dom@17.1.8:
+  happy-dom@20.14.6:
     dependencies:
-      webidl-conversions: 7.0.0
+      '@types/node': 22.13.8
+      '@types/whatwg-mimetype': 3.0.2
+      '@types/ws': 8.18.2
+      buffer-image-size: 0.6.4
+      entities: 7.0.1
       whatwg-mimetype: 3.0.0
+      ws: 8.23.4
+    transitivePeerDependencies:
+      - bufferutil
+      - utf-8-validate
 
   has-flag@4.0.0: {}
 
@@ -7584,7 +7626,7 @@ snapshots:
       - typescript
       - universal-cookie
 
-  vitest@3.0.7(@types/debug@4.1.13)(@types/node@22.13.8)(@vitest/ui@3.0.7)(happy-dom@17.1.8)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0):
+  vitest@3.0.7(@types/debug@4.1.13)(@types/node@22.13.8)(@vitest/ui@3.0.7)(happy-dom@20.14.6)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0):
     dependencies:
       '@vitest/expect': 3.0.7
       '@vitest/mocker': 3.0.7(vite@6.2.0(@types/node@22.13.8)(jiti@2.4.2)(tsx@4.19.3)(yaml@2.7.0))
@@ -7610,7 +7652,7 @@ snapshots:
       '@types/debug': 4.1.13
       '@types/node': 22.13.8
       '@vitest/ui': 3.0.7(vitest@3.0.7)
-      happy-dom: 17.1.8
+      happy-dom: 20.14.6
     transitivePeerDependencies:
       - jiti
       - less
@@ -7678,8 +7720,6 @@ snapshots:
 
   webidl-conversions@3.0.1: {}
 
-  webidl-conversions@7.0.0: {}
-
   whatwg-mimetype@3.0.0: {}
 
   whatwg-url@5.0.0:
@@ -7715,6 +7755,8 @@ snapshots:
       ansi-styles: 6.2.1
       string-width: 7.2.0
       strip-ansi: 7.1.0
+
+  ws@8.23.4: {}
 
   xe-utils@3.5.14: {}
 

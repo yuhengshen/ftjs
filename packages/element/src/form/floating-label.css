@@ -5,353 +5,282 @@
  * 标签移到输入框左上角骑在边框线上，用 `.ft-ele-floating-notch`
  * 覆盖顶边形成缺口（不占用伪元素，避免覆盖必填星号）。
  *
- * 所有样式限定在 `.ft-ele-form--floating` 下，不影响默认布局；
+ * 所有样式通过 `@scope` 限定在所属的 `.ft-ele-form--floating` 内，
+ * 并在遇到嵌套的 `.el-form` 时停止：弹窗、子表单等嵌套表单
+ * 自身是否应用浮动样式由它自己的表单根决定，不会被外层表单的
+ * `:focus-within`、`is-filled`、`is-error` 等状态串扰。
+ * 作用域内部保留后代匹配，兼容 `editRender` / 自定义组件在
+ * `FtEleFormItem` 外层包裹布局容器的场景。
+ *
  * 缺口遮罩颜色默认取 `--el-bg-color`，容器不是白色背景时
  * 覆盖 `--ft-ele-floating-label-bg`。
  */
 
-.ft-ele-form--floating {
-  /* 给第一行浮动到顶边的标签留出空间 */
-  padding-top: 8px;
-}
+@scope (.ft-ele-form--floating) to (.el-form) {
+  :scope {
+    /* 给第一行浮动到顶边的标签留出空间 */
+    padding-top: 8px;
+  }
 
-.ft-ele-form--floating .el-form-item {
-  /* 空值态标签相对控件高度居中，而不是相对整个表单项（避免被 extra 撑偏） */
-  --ft-ele-floating-control-height: var(--el-component-size, 32px);
-  position: relative;
-}
+  .el-form-item {
+    /* 空值态标签相对控件高度居中，而不是相对整个表单项（避免被 extra 撑偏） */
+    --ft-ele-floating-control-height: var(--el-component-size, 32px);
+    /* 每个表单项显式初始化标签偏移，避免嵌套表单项继承外层控件的偏移量 */
+    --ft-ele-floating-label-inset: 12px;
+    position: relative;
+  }
 
-.ft-ele-form--floating .el-form-item.el-form-item--large {
-  --ft-ele-floating-control-height: var(--el-component-size-large, 40px);
-}
+  .el-form-item.el-form-item--large {
+    --ft-ele-floating-control-height: var(--el-component-size-large, 40px);
+  }
 
-.ft-ele-form--floating .el-form-item.el-form-item--small {
-  --ft-ele-floating-control-height: var(--el-component-size-small, 24px);
-}
+  .el-form-item.el-form-item--small {
+    --ft-ele-floating-control-height: var(--el-component-size-small, 24px);
+  }
 
-.ft-ele-form--floating .el-form-item .el-form-item__label {
-  position: absolute;
-  top: calc(var(--ft-ele-floating-control-height, 32px) / 2);
-  left: var(--ft-ele-floating-label-inset, 12px);
-  z-index: 2;
-  display: block;
-  box-sizing: border-box;
-  width: auto;
-  height: auto;
-  max-width: calc(100% - 24px);
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--el-text-color-placeholder);
-  text-align: left;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  pointer-events: none;
-  background-color: transparent;
-  transform: translateY(-50%);
-  transition:
-    top 0.15s ease,
-    left 0.15s ease,
-    padding 0.15s ease,
-    font-size 0.15s ease,
-    line-height 0.15s ease,
-    color 0.15s ease;
-}
+  .el-form-item > .el-form-item__label {
+    position: absolute;
+    top: calc(var(--ft-ele-floating-control-height, 32px) / 2);
+    left: var(--ft-ele-floating-label-inset, 12px);
+    z-index: 2;
+    display: block;
+    box-sizing: border-box;
+    width: auto;
+    height: auto;
+    max-width: calc(100% - 24px);
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--el-text-color-placeholder);
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+    background-color: transparent;
+    transform: translateY(-50%);
+    transition:
+      top 0.15s ease,
+      left 0.15s ease,
+      padding 0.15s ease,
+      font-size 0.15s ease,
+      line-height 0.15s ease,
+      color 0.15s ease;
+  }
 
-/*
- * 已有值 / 逻辑聚焦 / 校验失败时标签浮到输入框左上角、骑在顶边上。
- *
- * 光标不在控件内时控件也可能处于逻辑聚焦状态：例如日期范围选择器展开后
- * 焦点落到弹层内的日期单元格，表单内不再满足 :focus-within。
- * 这里用 :has(:where(...)) 补充控件自身的状态标记：
- * - .is-focus / .is-focused：输入框、选择器、级联等标记聚焦
- * - .el-date-editor.is-active：日期 / 时间范围选择器展开时标记触发区
- * - input[aria-expanded="true"]：选择器、日期 / 时间选择器、级联等展开时标记触发 input
- * - .el-autocomplete[aria-expanded="true"]：自动补全展开时标记触发元素
- *
- * 用 :where() 保持原规则权重，避免校验失败时的错误色被聚焦色覆盖；
- * aria-expanded 限定到触发元素本身，避免命中非 teleport 弹层内的树节点等元素。
- */
-.ft-ele-form--floating
-  .el-form-item:is(
-    .is-filled,
-    :focus-within,
-    :has(
-      :where(
-        .is-focus,
-        .is-focused,
-        .el-date-editor.is-active,
-        input[aria-expanded="true"],
-        .el-autocomplete[aria-expanded="true"]
-      )
-    ),
-    .is-error
-  )
-  .el-form-item__label {
-  top: 0;
-  left: var(--ft-ele-floating-label-float-inset, 8px);
-  max-width: calc(100% - 16px);
-  padding: 0 4px;
-  font-size: 12px;
-  line-height: 16px;
-  transform: translateY(-50%);
-}
+  /*
+   * 已有值 / 逻辑聚焦 / 校验失败时标签浮到输入框左上角、骑在顶边上。
+   *
+   * 光标不在控件内时控件也可能处于逻辑聚焦状态：例如日期范围选择器展开后
+   * 焦点落到弹层内的日期单元格，表单内不再满足 :focus-within。
+   * 这里补充控件自身的状态标记：
+   * - .is-focus / .is-focused：输入框、选择器、级联等标记聚焦
+   * - .el-date-editor.is-active：日期 / 时间范围选择器展开时标记触发区
+   * - input[aria-expanded="true"]：选择器、日期 / 时间选择器、级联等展开时标记触发 input
+   * - .el-autocomplete[aria-expanded="true"]：自动补全展开时标记触发元素
+   *
+   * 状态选择器按逗号展开，不使用 :is() 内嵌 :has()，兼容各浏览器与
+   * 测试环境（happy-dom）的选择器解析。
+   * aria-expanded 限定到触发元素本身，避免命中非 teleport 弹层内的树节点等元素。
+   */
+  .el-form-item:where(.is-filled) > .el-form-item__label,
+  .el-form-item:where(:focus-within) > .el-form-item__label,
+  .el-form-item:where(:has(.is-focus)) > .el-form-item__label,
+  .el-form-item:where(:has(.is-focused)) > .el-form-item__label,
+  .el-form-item:where(:has(.el-date-editor.is-active)) > .el-form-item__label,
+  .el-form-item:where(:has(input[aria-expanded="true"])) > .el-form-item__label,
+  .el-form-item:where(:has(.el-autocomplete[aria-expanded="true"]))
+    > .el-form-item__label,
+  .el-form-item.is-error > .el-form-item__label {
+    top: 0;
+    left: var(--ft-ele-floating-label-float-inset, 8px);
+    max-width: calc(100% - 16px);
+    padding: 0 4px;
+    font-size: 12px;
+    line-height: 16px;
+    transform: translateY(-50%);
+  }
 
-/*
- * 缺口遮罩
- *
- * 标签高 16px、中心骑在输入框顶边上，1px 边框位于标签中线（8px）附近。
- * 遮罩从标签中线往上 4px 开始、高 6px（-4px ~ +2px），整块用容器背景色：
- * 覆盖边框本身、上方以及边框下方 1px 的抗锯齿毛边，
- * 在非整数 DPR / 缩放 / 亚像素偏移下也不会露出白色横线。
- * 遮罩只侵入输入框内部 1px，不会形成明显色块。
- */
-.ft-ele-floating-notch {
-  display: none;
-}
+  /*
+   * 缺口遮罩
+   *
+   * 标签高 16px、中心骑在输入框顶边上，1px 边框位于标签中线（8px）附近。
+   * 遮罩从标签中线往上 4px 开始、高 6px（-4px ~ +2px），整块用容器背景色：
+   * 覆盖边框本身、上方以及边框下方 1px 的抗锯齿毛边，
+   * 在非整数 DPR / 缩放 / 亚像素偏移下也不会露出白色横线。
+   * 遮罩只侵入输入框内部 1px，不会形成明显色块。
+   */
+  .ft-ele-floating-notch {
+    display: none;
+  }
 
-.ft-ele-form--floating
   .el-form-item:not(.is-stacked-label)
-  .ft-ele-floating-notch {
-  position: absolute;
-  top: calc(50% - 4px);
-  right: 0;
-  left: 0;
-  z-index: -1;
-  display: block;
-  height: 6px;
-  pointer-events: none;
-  background-color: var(--ft-ele-floating-label-bg, var(--el-bg-color));
-  opacity: 0;
-}
+    > .el-form-item__label
+    .ft-ele-floating-notch {
+    position: absolute;
+    top: calc(50% - 4px);
+    right: 0;
+    left: 0;
+    z-index: -1;
+    display: block;
+    height: 6px;
+    pointer-events: none;
+    background-color: var(--ft-ele-floating-label-bg, var(--el-bg-color));
+    opacity: 0;
+  }
 
-.ft-ele-form--floating
-  .el-form-item:is(
-    .is-filled,
-    :focus-within,
-    :has(
-      :where(
-        .is-focus,
-        .is-focused,
-        .el-date-editor.is-active,
-        input[aria-expanded="true"],
-        .el-autocomplete[aria-expanded="true"]
-      )
-    ),
-    .is-error
-  )
-  .ft-ele-floating-notch {
-  opacity: 1;
-}
+  .el-form-item.is-filled > .el-form-item__label .ft-ele-floating-notch,
+  .el-form-item:focus-within > .el-form-item__label .ft-ele-floating-notch,
+  .el-form-item:has(.is-focus) > .el-form-item__label .ft-ele-floating-notch,
+  .el-form-item:has(.is-focused) > .el-form-item__label .ft-ele-floating-notch,
+  .el-form-item:has(.el-date-editor.is-active)
+    > .el-form-item__label
+    .ft-ele-floating-notch,
+  .el-form-item:has(input[aria-expanded="true"])
+    > .el-form-item__label
+    .ft-ele-floating-notch,
+  .el-form-item:has(.el-autocomplete[aria-expanded="true"])
+    > .el-form-item__label
+    .ft-ele-floating-notch,
+  .el-form-item.is-error > .el-form-item__label .ft-ele-floating-notch {
+    opacity: 1;
+  }
 
-.ft-ele-form--floating .el-form-item.is-filled .el-form-item__label {
-  color: var(--el-text-color-secondary);
-}
+  .el-form-item:where(.is-filled) > .el-form-item__label {
+    color: var(--el-text-color-secondary);
+  }
 
-.ft-ele-form--floating
-  .el-form-item:is(
-    :focus-within,
-    :has(
-      :where(
-        .is-focus,
-        .is-focused,
-        .el-date-editor.is-active,
-        input[aria-expanded="true"],
-        .el-autocomplete[aria-expanded="true"]
-      )
-    )
-  )
-  .el-form-item__label {
-  color: var(--el-color-primary);
-}
+  .el-form-item:where(:focus-within) > .el-form-item__label,
+  .el-form-item:where(:has(.is-focus)) > .el-form-item__label,
+  .el-form-item:where(:has(.is-focused)) > .el-form-item__label,
+  .el-form-item:where(:has(.el-date-editor.is-active)) > .el-form-item__label,
+  .el-form-item:where(:has(input[aria-expanded="true"])) > .el-form-item__label,
+  .el-form-item:where(:has(.el-autocomplete[aria-expanded="true"]))
+    > .el-form-item__label {
+    color: var(--el-color-primary);
+  }
 
-/* 校验失败时标签同步显示为错误色 */
-.ft-ele-form--floating .el-form-item.is-error .el-form-item__label {
-  color: var(--el-color-danger);
-}
+  /* 校验失败时标签同步显示为错误色 */
+  .el-form-item.is-error > .el-form-item__label {
+    color: var(--el-color-danger);
+  }
 
-.ft-ele-form--floating .el-form-item .el-form-item__content {
-  margin-left: 0;
-}
+  .el-form-item > .el-form-item__content {
+    margin-left: 0;
+  }
 
-/*
- * 非网格布局：ElFormItem 默认 margin-bottom 18px，
- * 需要给下方校验错误文案和下一行探出的标签留出空间
- */
-.ft-ele-form--floating:not(.ft-ele-form--grid) .el-form-item {
-  margin-bottom: 24px;
-}
+  /*
+   * 非网格布局：ElFormItem 默认 margin-bottom 18px，
+   * 需要给下方校验错误文案和下一行探出的标签留出空间
+   */
+  :scope:not(.ft-ele-form--grid) .el-form-item {
+    margin-bottom: 24px;
+  }
 
-/*
- * 搜索表单使用 grid 布局，间距由 gap 控制；
- * 去掉 ElFormItem 默认的 margin-bottom，避免行间距过大
- */
-.ft-ele-form--floating.ft-ele-form--grid .el-form-item {
-  margin-bottom: 0;
-}
+  /*
+   * 搜索表单使用 grid 布局，间距由 gap 控制；
+   * 去掉 ElFormItem 默认的 margin-bottom，避免行间距过大
+   */
+  :scope.ft-ele-form--grid .el-form-item {
+    margin-bottom: 0;
+  }
 
-/* ------------------------------ 控件适配 ------------------------------ */
+  /* ------------------------------ 控件适配 ------------------------------ */
 
-/*
- * 空值态标签在输入框内的偏移：避开左侧按钮 / 前缀图标
- */
-.ft-ele-form--floating .el-form-item.ft-ele-form-item--input-number {
-  /* 空态标签避开左侧减号按钮；浮起后与其他控件一致骑在左上角顶边 */
-  --ft-ele-floating-label-inset: 42px;
-}
+  /*
+   * 空值态标签在输入框内的偏移：避开左侧按钮 / 前缀图标
+   */
+  .el-form-item.ft-ele-form-item--input-number {
+    /* 空态标签避开左侧减号按钮；浮起后与其他控件一致骑在左上角顶边 */
+    --ft-ele-floating-label-inset: 42px;
+  }
 
-.ft-ele-form--floating .el-form-item.ft-ele-form-item--date-picker,
-.ft-ele-form--floating .el-form-item.ft-ele-form-item--time-picker,
-.ft-ele-form--floating .el-form-item.ft-ele-form-item--time-select {
-  --ft-ele-floating-label-inset: 36px;
-}
+  .el-form-item.ft-ele-form-item--date-picker,
+  .el-form-item.ft-ele-form-item--time-picker,
+  .el-form-item.ft-ele-form-item--time-select {
+    --ft-ele-floating-label-inset: 36px;
+  }
 
-/* 选择器类控件撑满表单项宽度，高度保持组件默认 */
-.ft-ele-form--floating .el-form-item .el-form-item__content .el-cascader,
-.ft-ele-form--floating .el-form-item .el-form-item__content .el-date-editor,
-.ft-ele-form--floating .el-form-item .el-form-item__content .el-input-number {
-  width: 100%;
-}
+  /* 选择器类控件撑满表单项宽度，高度保持组件默认 */
+  .el-form-item > .el-form-item__content .el-cascader,
+  .el-form-item > .el-form-item__content .el-date-editor,
+  .el-form-item > .el-form-item__content .el-input-number {
+    width: 100%;
+  }
 
-/*
- * 未聚焦时 label 就是 placeholder，
- * 抑制控件自带的 placeholder，避免与 label 重叠；
- * 聚焦后 label 上移，此时允许显示自定义 placeholder
- */
-.ft-ele-form--floating
-  .el-form-item:has(> .el-form-item__label):not(
-    :is(
-      :focus-within,
-      :has(
-        :where(
-          .is-focus,
-          .is-focused,
-          .el-date-editor.is-active,
-          input[aria-expanded="true"],
-          .el-autocomplete[aria-expanded="true"]
-        )
-      )
-    )
-  )
-  .el-form-item__content
-  :is(
-    .el-input__inner,
-    .el-range-input,
-    .el-input-tag__input,
-    .el-textarea__inner
-  )::placeholder {
-  color: transparent;
-  opacity: 0;
-}
+  /*
+   * 未聚焦时 label 就是 placeholder，
+   * 抑制控件自带的 placeholder，避免与 label 重叠；
+   * 聚焦后 label 上移，此时允许显示自定义 placeholder
+   */
+  /* prettier-ignore */
+  .el-form-item:has(> .el-form-item__label):not(:focus-within):not(:has(.is-focus)):not(:has(.is-focused)):not(:has(.el-date-editor.is-active)):not(:has(input[aria-expanded="true"])):not(:has(.el-autocomplete[aria-expanded="true"])) > .el-form-item__content :is(.el-input__inner, .el-range-input, .el-input-tag__input, .el-textarea__inner)::placeholder {
+    color: transparent;
+    opacity: 0;
+  }
 
-.ft-ele-form--floating
-  .el-form-item:has(> .el-form-item__label):not(
-    :is(
-      :focus-within,
-      :has(
-        :where(
-          .is-focus,
-          .is-focused,
-          .el-date-editor.is-active,
-          input[aria-expanded="true"],
-          .el-autocomplete[aria-expanded="true"]
-        )
-      )
-    )
-  )
-  .el-form-item__content
-  .el-select__placeholder.is-transparent {
-  display: none;
-}
+  /* prettier-ignore */
+  .el-form-item:has(> .el-form-item__label):not(:focus-within):not(:has(.is-focus)):not(:has(.is-focused)):not(:has(.el-date-editor.is-active)):not(:has(input[aria-expanded="true"])):not(:has(.el-autocomplete[aria-expanded="true"])) > .el-form-item__content .el-select__placeholder.is-transparent {
+    display: none;
+  }
 
-/* 范围选择器空值且未聚焦时隐藏中间的 "-"，避免与标签挤在一起 */
-.ft-ele-form--floating
-  .el-form-item:has(> .el-form-item__label):not(.is-filled):not(
-    :is(
-      :focus-within,
-      :has(
-        :where(
-          .is-focus,
-          .is-focused,
-          .el-date-editor.is-active,
-          input[aria-expanded="true"],
-          .el-autocomplete[aria-expanded="true"]
-        )
-      )
-    )
-  )
-  .el-form-item__content
-  .el-range-separator {
-  visibility: hidden;
-}
+  /* 范围选择器空值且未聚焦时隐藏中间的 "-"，避免与标签挤在一起 */
+  /* prettier-ignore */
+  .el-form-item:has(> .el-form-item__label):not(.is-filled):not(:focus-within):not(:has(.is-focus)):not(:has(.is-focused)):not(:has(.el-date-editor.is-active)):not(:has(input[aria-expanded="true"])):not(:has(.el-autocomplete[aria-expanded="true"])) > .el-form-item__content .el-range-separator {
+    visibility: hidden;
+  }
 
-/* 选择器清空按钮在空值时隐藏，避免与标签重叠 */
-.ft-ele-form--floating
-  .el-form-item:has(> .el-form-item__label):not(.is-filled):not(
-    :is(
-      :focus-within,
-      :has(
-        :where(
-          .is-focus,
-          .is-focused,
-          .el-date-editor.is-active,
-          input[aria-expanded="true"],
-          .el-autocomplete[aria-expanded="true"]
-        )
-      )
-    )
-  )
-  .el-form-item__content
-  .el-select__clear {
-  display: none;
-}
+  /* 选择器清空按钮在空值时隐藏，避免与标签重叠 */
+  /* prettier-ignore */
+  .el-form-item:has(> .el-form-item__label):not(.is-filled):not(:focus-within):not(:has(.is-focus)):not(:has(.is-focused)):not(:has(.el-date-editor.is-active)):not(:has(input[aria-expanded="true"])):not(:has(.el-autocomplete[aria-expanded="true"])) > .el-form-item__content .el-select__clear {
+    display: none;
+  }
 
-/* ------------------------------ 非输入框控件 ------------------------------ */
+  /* ------------------------------ 非输入框控件 ------------------------------ */
 
-/*
- * checkbox / radio / switch / slider / rate / color-picker 没有输入框承载标签，
- * 标签仍与其他组件在同一位置（左上角、骑在顶边），只是没有边框、不需要遮罩背景
- */
-.ft-ele-form--floating .el-form-item.is-stacked-label .el-form-item__label {
-  top: 0;
-  left: 8px;
-  max-width: calc(100% - 16px);
-  padding: 0 4px;
-  overflow: visible;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--el-text-color-secondary);
-  background-color: transparent;
-  transform: translateY(-50%);
-}
+  /*
+   * checkbox / radio / switch / slider / rate / color-picker 没有输入框承载标签，
+   * 标签仍与其他组件在同一位置（左上角、骑在顶边），只是没有边框、不需要遮罩背景
+   */
+  .el-form-item.is-stacked-label > .el-form-item__label {
+    top: 0;
+    left: 8px;
+    max-width: calc(100% - 16px);
+    padding: 0 4px;
+    overflow: visible;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--el-text-color-secondary);
+    background-color: transparent;
+    transform: translateY(-50%);
+  }
 
-/*
- * 默认 checkbox / radio、switch、slider、rate 等内容在控件高度内垂直居中，
- * 顶部本身是空白，不需要给上方的标签额外让位；
- * 搜索表单等 grid 布局中加 padding 会把该行撑高 8px，与同排输入框错位。
- *
- * 以下情况顶部会占用空间，仍需给标签让出 8px：
- * - 颜色选择器、按钮样式或带边框的 radio / checkbox 顶部有可见边框
- * - 滑块带输入框时输入框占满高度；垂直滑块圆点可以贴到顶部
- * - small 尺寸控件高度只有 24px，顶部留白不足以容纳浮动标签
- */
-.ft-ele-form--floating
+  /*
+   * 默认 checkbox / radio、switch、slider、rate 等内容在控件高度内垂直居中，
+   * 顶部本身是空白，不需要给上方的标签额外让位；
+   * 搜索表单等 grid 布局中加 padding 会把该行撑高 8px，与同排输入框错位。
+   *
+   * 以下情况顶部会占用空间，仍需给标签让出 8px：
+   * - 颜色选择器、按钮样式或带边框的 radio / checkbox 顶部有可见边框
+   * - 滑块带输入框时输入框占满高度；垂直滑块圆点可以贴到顶部
+   * - small 尺寸控件高度只有 24px，顶部留白不足以容纳浮动标签
+   */
   .el-form-item.is-stacked-label:has(> .el-form-item__label):has(
-    .el-color-picker,
-    .el-radio-button,
-    .el-checkbox-button,
-    .el-checkbox.is-bordered,
-    .el-radio.is-bordered,
-    .el-slider .show-input,
-    .el-slider.is-vertical,
-    .el-switch--small,
-    .el-slider--small,
-    .el-rate--small,
-    .el-checkbox--small,
-    .el-radio--small
-  )
-  .el-form-item__content {
-  padding-top: 8px;
+      .el-color-picker,
+      .el-radio-button,
+      .el-checkbox-button,
+      .el-checkbox.is-bordered,
+      .el-radio.is-bordered,
+      .el-slider .show-input,
+      .el-slider.is-vertical,
+      .el-switch--small,
+      .el-slider--small,
+      .el-rate--small,
+      .el-checkbox--small,
+      .el-radio--small
+    )
+    > .el-form-item__content {
+    padding-top: 8px;
+  }
 }

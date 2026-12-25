@@ -70,6 +70,7 @@ FtEleForm 组件继承了 @ftjs/core 的表单属性，并扩展了 Element Plus
 - 浮动布局下组件会强制使用 `labelPosition: "top"`，并给表单容器增加 `padding-top: 8px` 给第一行浮起的标签留出空间
 - 缺值判断支持 `fields` / `valueGetter` 后的值：`0`、`false` 视为有值，空数组视为无值
 - 缺口遮罩覆盖标签处的顶边及其附近抗锯齿边缘，颜色默认取 `--el-bg-color`（白色页面）；容器不是白色背景时，在容器上覆盖 `--ft-ele-floating-label-bg` 为容器背景色，缺口才能和周围背景融合
+- 浮动标签样式使用 `@scope` 按表单作用域隔离（避免嵌套表单如弹窗内搜索表单被外层状态串扰），要求浏览器支持 `@scope`：Chrome / Edge 118+、Safari 17.4+、Firefox 146+；不支持的浏览器会忽略浮动标签样式
 
 ## 表单列扩展属性
 

@@ -1,12 +1,17 @@
 <script setup lang="ts">
+import { ref } from "vue";
 import { FtAntdForm, FtAntdFormProps } from "@ftjs/antd";
 import { setLocale, zhCN, enUS } from "@ftjs/core";
-import { Button, ButtonGroup, Space } from "ant-design-vue";
+import { Button, ButtonGroup, ConfigProvider, Space } from "ant-design-vue";
+import antdZhCN from "ant-design-vue/lib/locale/zh_CN";
+import antdEnUS from "ant-design-vue/lib/locale/en_US";
 
 interface FormData {
   name: string;
   email: string;
 }
+
+const antdLocale = ref(antdZhCN);
 
 const columns: FtAntdFormProps<FormData>["columns"] = [
   {
@@ -27,10 +32,12 @@ const onSubmit = async (data: FormData) => {
 
 const switchToZhCN = () => {
   setLocale(zhCN);
+  antdLocale.value = antdZhCN;
 };
 
 const switchToEnUS = () => {
   setLocale(enUS);
+  antdLocale.value = antdEnUS;
 };
 </script>
 
@@ -42,7 +49,9 @@ const switchToEnUS = () => {
         <Button @click="switchToEnUS">English</Button>
       </ButtonGroup>
 
-      <FtAntdForm :columns @submit="onSubmit" />
+      <ConfigProvider :locale="antdLocale">
+        <FtAntdForm :columns @submit="onSubmit" />
+      </ConfigProvider>
     </Space>
   </div>
 </template>

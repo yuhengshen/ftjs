@@ -23,6 +23,37 @@ const locale = useLocale();
 console.log(locale.value.form.submit); // "确认" or "Submit"
 ```
 
+## 与组件库国际化配合
+
+ftjs 的 locale 只覆盖 ftjs 自身的文案（按钮、配置弹窗、默认 placeholder 等），表单控件本身（如选择器的空占位、日期面板、分页等）的文案由对应 UI 组件库的 locale 控制。切换语言时需要同步切换组件库的 locale：
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { ElConfigProvider } from "element-plus";
+import elZhCn from "element-plus/es/locale/lang/zh-cn";
+import elEn from "element-plus/es/locale/lang/en";
+import { setLocale, zhCN, enUS } from "@ftjs/core";
+
+const elLocale = ref(elZhCn);
+
+const switchToEnUS = () => {
+  setLocale(enUS);
+  elLocale.value = elEn;
+};
+</script>
+
+<template>
+  <ElConfigProvider :locale="elLocale">
+    <FtEleForm :columns="columns" />
+  </ElConfigProvider>
+</template>
+```
+
+- antd：使用 `ant-design-vue` 的 `ConfigProvider` 的 `locale`（`ant-design-vue/lib/locale/zh_CN`、`en_US`）
+- tdesign：使用 `tdesign-vue-next` 的 `ConfigProvider` 的 `globalConfig`（`tdesign-vue-next/es/locale/zh_CN`、`en_US`）
+- element：使用 `element-plus` 的 `ElConfigProvider` 的 `locale`（`element-plus/es/locale/lang/zh-cn`、`en`）
+
 ## 自定义 locale
 
 ```typescript

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { Button } from "tdesign-vue-next";
+import { Button, ConfigProvider } from "tdesign-vue-next";
+import tdesignZhCN from "tdesign-vue-next/es/locale/zh_CN";
+import tdesignEnUS from "tdesign-vue-next/es/locale/en_US";
 import { FtTdForm, FtTdFormProps } from "@ftjs/tdesign";
 import { setLocale, zhCN, enUS } from "@ftjs/core";
 
@@ -13,6 +15,8 @@ const formData = ref<Data>({
   name: "",
   status: "",
 });
+
+const tdesignLocale = ref(tdesignZhCN);
 
 const columns: FtTdFormProps<Data>["columns"] = [
   {
@@ -33,6 +37,16 @@ const columns: FtTdFormProps<Data>["columns"] = [
   },
 ];
 
+const switchToZhCN = () => {
+  setLocale(zhCN);
+  tdesignLocale.value = tdesignZhCN;
+};
+
+const switchToEnUS = () => {
+  setLocale(enUS);
+  tdesignLocale.value = tdesignEnUS;
+};
+
 const onSubmit = async (data: Data) => {
   console.log(data);
 };
@@ -41,13 +55,15 @@ const onSubmit = async (data: Data) => {
 <template>
   <div>
     <div style="margin-bottom: 12px; display: flex; gap: 8px">
-      <Button @click="setLocale(zhCN)">中文</Button>
-      <Button @click="setLocale(enUS)">English</Button>
+      <Button @click="switchToZhCN">中文</Button>
+      <Button @click="switchToEnUS">English</Button>
     </div>
-    <FtTdForm
-      v-model:formData="formData"
-      :columns="columns"
-      @submit="onSubmit"
-    />
+    <ConfigProvider :global-config="tdesignLocale">
+      <FtTdForm
+        v-model:formData="formData"
+        :columns="columns"
+        @submit="onSubmit"
+      />
+    </ConfigProvider>
   </div>
 </template>
